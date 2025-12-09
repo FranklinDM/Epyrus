@@ -13,6 +13,16 @@
 #endif
 #endif
 
+#ifdef MOZ_WIDGET_GTK
+#ifndef MOZ_WIDGET_GTK2
+#define NOT_GTK3
+#endif
+#endif
+
+#ifndef MOZ_WIDGET_GTK
+#define NOT_GTK3
+#endif
+
 pref("general.useragent.locale", "@AB_CD@");
 pref("general.skins.selectedSkin", "classic/1.0");
 pref("general.warnOnAboutConfig", false);
@@ -710,7 +720,10 @@ pref("browser.urlbar.restrict.openpage", "%");
 
 // The default for this pref reflects whether the build is capable of IPC.
 // (Turning it on in a no-IPC build will have no effect.)
+// The pref will exist if not built against GTK3.
+#ifdef NOT_GTK3
 pref("dom.ipc.plugins.enabled", true);
+#endif
 
 // This pref governs whether we attempt to work around problems caused by
 // plugins using OS calls to manipulate the cursor while running out-of-
