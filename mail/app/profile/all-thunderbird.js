@@ -718,6 +718,7 @@ pref("places.frecency.unvisitedTypedBonus", 200);
 
 pref("browser.urlbar.restrict.openpage", "%");
 
+#ifdef MOZ_ENABLE_NPAPI
 // The default for this pref reflects whether the build is capable of IPC.
 // (Turning it on in a no-IPC build will have no effect.)
 // The pref will exist if not built against GTK3.
@@ -735,6 +736,7 @@ pref("dom.ipc.plugins.enabled", true);
 #ifdef XP_MACOSX
 pref("dom.ipc.plugins.nativeCursorSupport", true);
 #endif
+#endif /* MOZ_ENABLE_NPAPI */
 
 // plugin finder service url
 pref("pfs.datasource.url", "");
