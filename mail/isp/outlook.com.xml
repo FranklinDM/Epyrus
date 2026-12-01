@@ -18,6 +18,7 @@
       <hostname>outlook.office365.com</hostname>
       <port>993</port>
       <socketType>SSL</socketType>
+      <authentication>OAuth2</authentication>
       <authentication>password-cleartext</authentication>
       <username>%EMAILADDRESS%</username>
     </incomingServer>
@@ -25,6 +26,7 @@
       <hostname>outlook.office365.com</hostname>
       <port>995</port>
       <socketType>SSL</socketType>
+      <authentication>OAuth2</authentication>
       <authentication>password-cleartext</authentication>
       <username>%EMAILADDRESS%</username>
       <pop3>
@@ -46,6 +48,7 @@
       <hostname>smtp.office365.com</hostname>
       <port>587</port>
       <socketType>STARTTLS</socketType>
+      <authentication>OAuth2</authentication>
       <authentication>password-cleartext</authentication>
       <username>%EMAILADDRESS%</username>
     </outgoingServer>
