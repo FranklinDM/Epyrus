@@ -98,7 +98,24 @@ calHtmlExporter.prototype = {
             setupTextRow("summary", itemTitle, "htmlPrefixTitle");
 
             setupTextRow("location", item.getProperty("LOCATION"), "htmlPrefixLocation");
-            setupTextRow("description", item.getProperty("DESCRIPTION"), "htmlPrefixDescription");
+
+            let descFormat = Components.classes["@mozilla.org/preferences-service;1"]
+                .getService(Components.interfaces.nsIPrefBranch)
+                .getCharPref("calendar.print.descriptionFormat", "html");
+            let htmlDesc = cal.getItemDescriptionHTML(item);
+            if (htmlDesc) {
+                if (descFormat == "plain") {
+                    setupTextRow("description", cal.convertHTMLToPlainText(htmlDesc), "htmlPrefixDescription");
+                } else {
+                    setupTextRow("description", " ", "htmlPrefixDescription");
+                    let descNode = itemNode.querySelector(".description");
+                    if (descNode) {
+                        cal.populateSanitizedHTML(descNode, htmlDesc);
+                    }
+                }
+            } else {
+                setupTextRow("description", item.getProperty("DESCRIPTION"), "htmlPrefixDescription");
+            }
 
             itemContainer.appendChild(itemNode);
         }

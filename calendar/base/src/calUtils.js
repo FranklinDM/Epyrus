@@ -1965,3 +1965,19 @@ function populateSanitizedHTML(aContainer, aHTML) {
     );
     aContainer.appendChild(fragment);
 }
+
+/**
+ * Convert an HTML string to plain text.
+ *
+ * @param {string} aHTML
+ * @returns {string}
+ */
+function convertHTMLToPlainText(aHTML) {
+    let parserUtils = Components.classes["@mozilla.org/parserutils;1"]
+        .getService(Components.interfaces.nsIParserUtils);
+    return parserUtils.convertToPlainText(
+        aHTML,
+        Components.interfaces.nsIDocumentEncoder.OutputForPlainTextClipboardCopy,
+        0
+    );
+}

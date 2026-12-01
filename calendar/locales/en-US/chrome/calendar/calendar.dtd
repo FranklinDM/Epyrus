@@ -360,6 +360,9 @@
 <!ENTITY calendar.print.optionsGroup.label "Options">
 <!ENTITY calendar.print.taskswithnoduedate.label "Tasks with no due date">
 <!ENTITY calendar.print.completedtasks.label "Completed tasks">
+<!ENTITY calendar.print.descriptionFormatGroup.label "Description Format">
+<!ENTITY calendar.print.descriptionFormat.plain.label "Plain Text Only">
+<!ENTITY calendar.print.descriptionFormat.html.label "Rich Text (HTML) Only">
 
 <!-- Error reporting -->
 <!ENTITY calendar.error.detail "Details…">

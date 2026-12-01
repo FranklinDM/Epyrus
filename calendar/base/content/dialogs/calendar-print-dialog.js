@@ -83,6 +83,8 @@ function getPrintSettings(receiverFunc) {
     settings.printTasks = document.getElementById("tasks").checked;
     settings.printCompletedTasks = document.getElementById("completed-tasks").checked;
     settings.printTasksWithNoDueDate = document.getElementById("tasks-with-no-due-date").checked;
+    let descFormat = document.getElementById("description-format-field").value || "html";
+    Services.prefs.setCharPref("calendar.print.descriptionFormat", descFormat);
     let theView = getCalendarView();
     switch (document.getElementById("view-field").selectedItem.value) {
         case "currentView":

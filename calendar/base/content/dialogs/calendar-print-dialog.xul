@@ -119,6 +119,18 @@
         <checkbox id="tasks-with-no-due-date" label="&calendar.print.taskswithnoduedate.label;" checked="true" oncommand="refreshHtml();"/>
         <checkbox id="completed-tasks" label="&calendar.print.completedtasks.label;" checked="true" oncommand="refreshHtml();"/>
       </groupbox>
+      <groupbox id="descriptionFormatGroup">
+        <caption label="&calendar.print.descriptionFormatGroup.label;"/>
+        <radiogroup id="description-format-field" oncommand="refreshHtml();">
+          <radio id="print-desc-html"
+                 label="&calendar.print.descriptionFormat.html.label;"
+                 value="html"
+                 selected="true"/>
+          <radio id="print-desc-plain"
+                 label="&calendar.print.descriptionFormat.plain.label;"
+                 value="plain"/>
+        </radiogroup>
+      </groupbox>
     </vbox>
 
     <splitter/>
