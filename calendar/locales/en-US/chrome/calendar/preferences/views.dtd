@@ -25,6 +25,8 @@
 <!ENTITY pref.calendar.view.visiblehours.label "Show:">
 <!ENTITY pref.calendar.view.visiblehours.accesskey "o">
 <!ENTITY pref.calendar.view.visiblehoursend.label "hours at a time">
+<!ENTITY pref.calendar.view.showtimeandlocation.label "Show event time and location">
+<!ENTITY pref.calendar.view.showtimeandlocation.accesskey "t">
 
 <!ENTITY pref.numberofweeks.label "Number of weeks to show (including previous weeks):">
 <!ENTITY pref.numberofweeks.accesskey "e">

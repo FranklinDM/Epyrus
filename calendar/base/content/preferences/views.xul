@@ -63,6 +63,9 @@
             <preference id="calendar.view.visiblehours"
                         name="calendar.view.visiblehours"
                         type="int"/>
+            <preference id="calendar.view.showTimeAndLocation"
+                        name="calendar.view.showTimeAndLocation"
+                        type="bool"/>
             <preference id="calendar.weeks.inview"
                         name="calendar.weeks.inview"
                         type="int"/>
@@ -267,6 +270,10 @@
                     </row>
                 </rows>
             </grid>
+            <checkbox id="showTimeAndLocation"
+                      label="&pref.calendar.view.showtimeandlocation.label;"
+                      accesskey="&pref.calendar.view.showtimeandlocation.accesskey;"
+                      preference="calendar.view.showTimeAndLocation"/>
         </groupbox>
 
         <groupbox id="viewsMultiweekGroupbox">

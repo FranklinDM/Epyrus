@@ -953,3 +953,12 @@ tab[calview] > .tab-middle {
 .multiday-labelscrollbarspacer:-moz-system-metric(overlay-scrollbars) {
     display: none;
 }
+
+.calendar-event-title {
+  font-weight: 600;
+}
+
+.calendar-event-time,
+.calendar-event-location {
+  font-weight: normal;
+}

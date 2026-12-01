@@ -2259,7 +2259,11 @@
                 <xul:image anonid="item-icon"
                            class="calendar-item-image"
                            xbl:inherits="progress,allday,itemType,todoType"/>
-                <xul:description anonid="event-name" class="calendar-event-details-core" flex="1"/>
+                <xul:vbox flex="1">
+                  <xul:description anonid="event-name" class="calendar-event-details-core calendar-event-title"/>
+                  <xul:description anonid="event-time" class="calendar-event-details-core calendar-event-time" hidden="true"/>
+                  <xul:description anonid="event-location" class="calendar-event-details-core calendar-event-location" hidden="true"/>
+                </xul:vbox>
                 <xul:textbox anonid="event-name-textbox"
                              class="plain calendar-event-details-core calendar-event-name-textbox"
                              flex="1"
@@ -2390,6 +2394,40 @@
               evl.textContent = item.title;
           } else {
               evl.textContent = calGetString("calendar", "eventUntitled");
+          }
+
+          let showDetails = Preferences.get("calendar.view.showTimeAndLocation", true);
+          let timeLabel = document.getAnonymousElementByAttribute(this, "anonid", "event-time");
+          if (timeLabel) {
+              let start = item.startDate || item.entryDate;
+              let end = item.endDate || item.dueDate;
+              if (showDetails && start && !start.isDate) {
+                  let tz = cal.calendarDefaultTimezone();
+                  let formatter = cal.getDateFormatter();
+                  let startStr = formatter.formatTime(start.getInTimezone(tz));
+                  let timeStr = startStr;
+                  if (end && !end.isDate) {
+                      let endStr = formatter.formatTime(end.getInTimezone(tz));
+                      timeStr = startStr + " \u2013 " + endStr;
+                  }
+                  timeLabel.textContent = timeStr;
+                  timeLabel.removeAttribute("hidden");
+              } else {
+                  timeLabel.textContent = "";
+                  timeLabel.setAttribute("hidden", "true");
+              }
+          }
+
+          let locLabel = document.getAnonymousElementByAttribute(this, "anonid", "event-location");
+          if (locLabel) {
+              let location = item.getProperty("LOCATION");
+              if (showDetails && location && location.trim().length) {
+                  locLabel.textContent = location.replace(/\n/g, " ");
+                  locLabel.removeAttribute("hidden");
+              } else {
+                  locLabel.textContent = "";
+                  locLabel.setAttribute("hidden", "true");
+              }
           }
 
           let gripbar = document.getAnonymousElementByAttribute(this, "anonid", "gripbar1").boxObject.height;
@@ -2670,6 +2708,10 @@
 
                 case "calendar.view.visiblehours":
                     this.setVisibleMinutes(aSubject.getIntPref(aPreference) * 60);
+                    this.refreshView();
+                    break;
+
+                case "calendar.view.showTimeAndLocation":
                     this.refreshView();
                     break;
 

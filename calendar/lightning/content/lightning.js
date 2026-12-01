@@ -111,6 +111,7 @@ pref("calendar.view.dayendhour", 17);
 
 // number of visible hours for day and week views
 pref("calendar.view.visiblehours", 9);
+pref("calendar.view.showTimeAndLocation", true);
 
 // time indicator update interval in minutes (0 = no indicator)
 pref("calendar.view.timeIndicatorInterval", 15);
