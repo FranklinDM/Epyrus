@@ -573,7 +573,7 @@ freebusy-day > box {
   white-space: pre-wrap;
   overflow: auto;
   padding: 4px;
-  -moz-user-select: text;
+  user-select: text;
   -moz-box-flex: 1;
   background-color: -moz-Field;
   color: -moz-FieldText;
