@@ -16,7 +16,6 @@ EXTRA_JS_MODULES += [
     'modules/gdataRequest.jsm',
     'modules/gdataSession.jsm',
     'modules/gdataUtils.jsm',
-    'modules/OAuth2.jsm',
     'modules/timezoneMap.jsm',
 ]
 
