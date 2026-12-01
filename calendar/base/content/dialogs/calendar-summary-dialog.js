@@ -161,15 +161,11 @@ function onLoad() {
         }
     }
 
-    if (item.hasProperty("DESCRIPTION")) {
-        let description = item.getProperty("DESCRIPTION");
-        if (description && description.length) {
-            document.getElementById("item-description-box")
-                .removeAttribute("hidden");
-            let textbox = document.getElementById("item-description");
-            textbox.value = description;
-            textbox.inputField.readOnly = true;
-        }
+    let textbox = document.getElementById("item-description");
+    let htmlBox = document.getElementById("item-description-html");
+    if (renderItemDescription(item, textbox, htmlBox)) {
+        document.getElementById("item-description-box")
+            .removeAttribute("hidden");
     }
 
     document.title = item.title;

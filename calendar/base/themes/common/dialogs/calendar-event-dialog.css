@@ -563,3 +563,19 @@ freebusy-day > box {
 #calendar-task-summary-dialog #item-end-row .headline {
     font-weight: normal;
 }
+
+.calendar-description-html[hidden="true"] {
+  display: none;
+}
+
+.calendar-description-html {
+  display: block;
+  white-space: pre-wrap;
+  overflow: auto;
+  padding: 4px;
+  -moz-user-select: text;
+  -moz-box-flex: 1;
+  background-color: -moz-Field;
+  color: -moz-FieldText;
+  border: 1px solid ThreeDShadow;
+}

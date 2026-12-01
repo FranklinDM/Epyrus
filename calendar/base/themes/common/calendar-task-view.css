@@ -137,3 +137,19 @@ window[toolboxId="task-actions-toolbox"] #modelist menuitem:first-child {
 #calendar-add-task-button > .toolbarbutton-text {
     padding-inline-start: 5px;
 }
+
+.calendar-description-html[hidden="true"] {
+  display: none;
+}
+
+.calendar-description-html {
+  display: block;
+  white-space: pre-wrap;
+  overflow: auto;
+  padding: 4px;
+  -moz-user-select: text;
+  -moz-box-flex: 1;
+  background-color: -moz-Field;
+  color: -moz-FieldText;
+  border: 1px solid ThreeDShadow;
+}

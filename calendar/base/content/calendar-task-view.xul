@@ -222,6 +222,10 @@
             </grid>
           </hbox>
           <textbox id="calendar-task-details-description" multiline="true" flex="1"/>
+          <div id="calendar-task-details-description-html"
+               xmlns="http://www.w3.org/1999/xhtml"
+               class="calendar-description-html"
+               hidden="true"/>
           <hbox id="calendar-task-details-attachment-row"
                align="top"
                hidden="true">

@@ -122,14 +122,7 @@ function getPreviewForTask(toDoItem) {
             hasHeader = true;
         }
 
-        let description = toDoItem.getProperty("DESCRIPTION");
-        if (description) {
-            // display wrapped description lines like body of message below headers
-            if (hasHeader) {
-                boxAppendBodySeparator(vbox);
-            }
-            boxAppendBody(vbox, description);
-        }
+        boxAppendItemDescription(vbox, toDoItem, hasHeader);
 
         return vbox;
     } else {
@@ -185,12 +178,7 @@ function getPreviewForEvent(aEvent) {
             boxAppendLabeledText(vbox, "tooltipOrganizer", organizer);
         }
 
-        let description = event.getProperty("DESCRIPTION");
-        if (description) {
-            boxAppendBodySeparator(vbox);
-            // display wrapped description lines, like body of message below headers
-            boxAppendBody(vbox, description);
-        }
+        boxAppendItemDescription(vbox, event, true);
         return vbox;
     } else {
         return null;
@@ -253,6 +241,36 @@ function boxAppendBody(box, textString) {
     xulDescription.setAttribute("class", "tooltipBody");
     xulDescription.appendChild(textNode);
     box.appendChild(xulDescription);
+}
+
+/**
+ * PRIVATE: Append an item's description to a tooltip box.
+ */
+function boxAppendItemDescription(aBox, aItem, aNeedsSeparator) {
+    let htmlDesc = getItemDescriptionHTML(aItem);
+    if (htmlDesc) {
+        if (aNeedsSeparator) {
+            boxAppendBodySeparator(aBox);
+        }
+        let htmlDiv = document.createElementNS(
+            "http://www.w3.org/1999/xhtml",
+            "div"
+        );
+        htmlDiv.setAttribute("class", "tooltipBody");
+        populateSanitizedHTML(htmlDiv, htmlDesc);
+        aBox.appendChild(htmlDiv);
+        return;
+    }
+
+    let plainDesc = aItem.hasProperty("DESCRIPTION")
+        ? aItem.getProperty("DESCRIPTION")
+        : null;
+    if (plainDesc && plainDesc.length) {
+        if (aNeedsSeparator) {
+            boxAppendBodySeparator(aBox);
+        }
+        boxAppendBody(aBox, plainDesc);
+    }
 }
 
 /**
