@@ -824,6 +824,10 @@ pref("oauth2.google.clientsecret", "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");
 pref("oauth2.mailru.clientid", "");
 pref("oauth2.mailru.clientsecret", "");
 
+// OAuth2 browser behavior
+pref("oauth2.useExternalBrowser", true);
+pref("oauth2.usePrivateBrowser", false);
+
 // What default should we use for the time span in the sanitizer:
 // 0 - Clear everything
 // 1 - Last Hour
