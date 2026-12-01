@@ -713,7 +713,9 @@ calGoogleCalendar.prototype = {
 
         // Update the calendar settings
         let calendarPromise = Promise.resolve();
-        if (this.mCalendarName && !this.isBirthdayCalendar && this.checkThrottle("calendarList")) {
+        if (this.isBirthdayCalendar) {
+            this.setProperty("settings.accessRole", "reader");
+        } else if (this.mCalendarName && this.checkThrottle("calendarList")) {
             let calendarRequest = new calGoogleRequest();
             calendarRequest.calendar = this;
             calendarRequest.type = calendarRequest.GET;
