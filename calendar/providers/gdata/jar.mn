@@ -15,8 +15,6 @@ gdata-provider.jar:
 % style chrome://calendar/content/calendar-event-dialog.xul chrome://gdata-provider/skin/gdata-event-dialog-reminder.css
 % style chrome://messenger/content/messenger.xul chrome://gdata-provider/skin/gdata-event-dialog-reminder.css   application={29877c1d-27df-4421-9a79-382c31470151}
 % style chrome://messenger/content/messenger.xul chrome://gdata-provider/skin/gdata-event-dialog-reminder.css   application=postbox@postbox-inc.com
-    content/browserRequest.xul                   (content/browserRequest.xul)
-    content/browserRequest.js                    (content/browserRequest.js)
     content/gdata-calendar-creation.xul          (content/gdata-calendar-creation.xul)
     content/gdata-calendar-creation.js           (content/gdata-calendar-creation.js)
     content/gdata-calendar-event-dialog.xul      (content/gdata-calendar-event-dialog.xul)
@@ -34,4 +32,3 @@ gdata-provider.jar:
     skin/reminder-action-sms.png                 (content/reminder-action-sms.png)
     skin/gdata-event-dialog-reminder.css         (content/gdata-event-dialog-reminder.css)
     skin/gdata-bindings.css                      (content/gdata-bindings.css)
-    skin/browserRequest.css                      (content/browserRequest.css)

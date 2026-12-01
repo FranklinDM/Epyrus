@@ -2,13 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gdata-provider/modules/shim/Loader.jsm").shimIt(this);
-Components.utils.import("resource://gdata-provider/modules/shim/Calendar.jsm");
-Components.utils.import("resource://gdata-provider/modules/shim/PromiseExtras.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataSession.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
 
-CuImport("resource://gre/modules/Promise.jsm", this);
+Components.utils.import("resource://gre/modules/Promise.jsm", this);
 
 (function() {
     function pageorder(anchor /*, ...pages */) {
@@ -222,7 +219,8 @@ CuImport("resource://gre/modules/Promise.jsm", this);
         if (Services.vc.compare(Services.appinfo.platformVersion, "9.0") < 0) {
             // This version didn't allow creating calendars with an id set, we
             // will have to hack it in.
-            calendars.forEach(gdataRegisterCalendar);
+            let calMgr = cal.getCalendarManager();
+            calendars.forEach(calMgr.registerCalendar, calMgr);
         } else {
             calendars.forEach(calMgr.registerCalendar, calMgr);
         }

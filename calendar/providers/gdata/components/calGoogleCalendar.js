@@ -2,24 +2,22 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gdata-provider/modules/shim/Loader.jsm").shimIt(this);
-Components.utils.import("resource://gdata-provider/modules/shim/Calendar.jsm");
-Components.utils.import("resource://gdata-provider/modules/shim/PromiseExtras.jsm");
 
-CuImport("resource://gre/modules/Preferences.jsm", this);
-CuImport("resource://gre/modules/Promise.jsm", this);
-CuImport("resource://gre/modules/PromiseUtils.jsm", this);
-CuImport("resource://gre/modules/Services.jsm", this);
-CuImport("resource://gre/modules/Task.jsm", this);
-CuImport("resource://gre/modules/XPCOMUtils.jsm", this);
+Components.utils.import("resource://gre/modules/Preferences.jsm", this);
+Components.utils.import("resource://gre/modules/Promise.jsm", this);
+Components.utils.import("resource://gre/modules/PromiseUtils.jsm", this);
+Components.utils.import("resource://gre/modules/Services.jsm", this);
+Components.utils.import("resource://gre/modules/Task.jsm", this);
+Components.utils.import("resource://gre/modules/XPCOMUtils.jsm", this);
 
-CuImport("resource://calendar/modules/calProviderUtils.jsm", this);
-CuImport("resource://calendar/modules/calUtils.jsm", this);
+Components.utils.import("resource://calendar/modules/calAsyncUtils.jsm", this);
+Components.utils.import("resource://calendar/modules/calProviderUtils.jsm", this);
+Components.utils.import("resource://calendar/modules/calUtils.jsm", this);
 
-CuImport("resource://gdata-provider/modules/gdataLogging.jsm", this);
-CuImport("resource://gdata-provider/modules/gdataRequest.jsm", this);
-CuImport("resource://gdata-provider/modules/gdataSession.jsm", this);
-CuImport("resource://gdata-provider/modules/gdataUtils.jsm", this);
+Components.utils.import("resource://gdata-provider/modules/gdataLogging.jsm", this);
+Components.utils.import("resource://gdata-provider/modules/gdataRequest.jsm", this);
+Components.utils.import("resource://gdata-provider/modules/gdataSession.jsm", this);
+Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm", this);
 
 var cICL = Components.interfaces.calIChangeLog;
 var cIOL = Components.interfaces.calIOperationListener;
@@ -341,11 +339,6 @@ calGoogleCalendar.prototype = {
         return Object.getPrototypeOf(Object.getPrototypeOf(this)).setProperty.apply(this, arguments);
     },
 
-    addItemOrUseCache: calendarShim.addItemOrUseCache,
-    adoptItemOrUseCache: calendarShim.adoptItemOrUseCache,
-    modifyItemOrUseCache: calendarShim.modifyItemOrUseCache,
-    deleteItemOrUseCache: calendarShim.deleteItemOrUseCache,
-    notifyPureOperationComplete: calendarShim.notifyPureOperationComplete,
 
     addItem: function(aItem, aListener) { return this.adoptItem(aItem.clone(), aListener); },
     adoptItem: function(aItem, aListener) {
@@ -420,7 +413,7 @@ calGoogleCalendar.prototype = {
                 // reset the wrong item. As a hack, delete the item with its
                 // original id and complete the adoptItem call with the new
                 // item. This will add the new item to the calendar.
-                let pcal = promisifyCalendar(this.offlineStorage);
+                let pcal = cal.async.promisifyCalendar(this.offlineStorage);
                 yield pcal.deleteItem(aItem);
             }
             throw new Task.Result(item);

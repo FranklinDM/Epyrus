@@ -2,24 +2,23 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gdata-provider/modules/shim/Loader.jsm").shimIt(this);
 Components.utils.import("resource://gre/modules/OAuth2.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataLogging.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataRequest.jsm");
 
-CuImport("resource://gre/modules/XPCOMUtils.jsm", this);
-CuImport("resource://gre/modules/Preferences.jsm", this);
-CuImport("resource://gre/modules/Services.jsm", this);
-CuImport("resource://gre/modules/Promise.jsm", this);
-CuImport("resource://gre/modules/PromiseUtils.jsm", this);
-CuImport("resource://gre/modules/Task.jsm", this);
-CuImport("resource://gre/modules/Timer.jsm", this);
+Components.utils.import("resource://gre/modules/XPCOMUtils.jsm", this);
+Components.utils.import("resource://gre/modules/Preferences.jsm", this);
+Components.utils.import("resource://gre/modules/Services.jsm", this);
+Components.utils.import("resource://gre/modules/Promise.jsm", this);
+Components.utils.import("resource://gre/modules/PromiseUtils.jsm", this);
+Components.utils.import("resource://gre/modules/Task.jsm", this);
+Components.utils.import("resource://gre/modules/Timer.jsm", this);
 
-CuImport("resource:///modules/iteratorUtils.jsm", this);
+Components.utils.import("resource:///modules/iteratorUtils.jsm", this);
 
-CuImport("resource://calendar/modules/calUtils.jsm", this);
-CuImport("resource://calendar/modules/calProviderUtils.jsm", this);
+Components.utils.import("resource://calendar/modules/calUtils.jsm", this);
+Components.utils.import("resource://calendar/modules/calProviderUtils.jsm", this);
 
 var cIFBI = Components.interfaces.calIFreeBusyInterval;
 var nIPM = Components.interfaces.nsIPermissionManager;
@@ -146,7 +145,6 @@ calGoogleSession.prototype = {
           // Use application locale for login dialog
           ["hl", Preferences.get("general.useragent.locale", "en-US")]
         ];
-        this.oauth.requestWindowURI = "chrome://gdata-provider/content/browserRequest.xul";
         this.oauth.requestWindowFeatures = "chrome,private,centerscreen,width=430,height=600";
         this.oauth.requestWindowTitle = authTitle;
         this.oauth.requestWindowDescription = authDescr;

@@ -4,10 +4,9 @@
 
 var EXPORTED_SYMBOLS = ["LOGitem", "LOGverbose", "LOGinterval", "stringException"];
 
-Components.utils.import("resource://gdata-provider/modules/shim/Loader.jsm").shimIt(this);
 
-CuImport("resource://calendar/modules/calUtils.jsm", this);
-CuImport("resource://gre/modules/Preferences.jsm", this);
+Components.utils.import("resource://calendar/modules/calUtils.jsm", this);
+Components.utils.import("resource://gre/modules/Preferences.jsm", this);
 
 function LOGverbose(aStr) {
     if (Preferences.get("calendar.debug.log.verbose", false)) {
