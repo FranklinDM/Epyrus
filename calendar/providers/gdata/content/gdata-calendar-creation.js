@@ -214,15 +214,7 @@ Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
         let calendarList = document.getElementById("calendar-list");
         let calendars = calendarList.selectedCalendars.filter(function(x) { return !x.getProperty("disabled") && !x.readOnly; });
         let calMgr = cal.getCalendarManager();
-
-        if (Services.vc.compare(Services.appinfo.platformVersion, "9.0") < 0) {
-            // This version didn't allow creating calendars with an id set, we
-            // will have to hack it in.
-            let calMgr = cal.getCalendarManager();
-            calendars.forEach(calMgr.registerCalendar, calMgr);
-        } else {
-            calendars.forEach(calMgr.registerCalendar, calMgr);
-        }
+        calendars.forEach(calMgr.registerCalendar, calMgr);
         return true;
     });
 
