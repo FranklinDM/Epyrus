@@ -655,58 +655,6 @@ function setupAttendanceMenu(aMenu, aItems) {
 
 
 /**
- * Return the HTML description for aItem if X-ALT-DESC with FMTTYPE=text/html
- * is present, or if DESCRIPTION itself contains HTML markup (e.g. Google
- * Calendar events). Returns null for plain-text descriptions.
- *
- * @param {calIItemBase} aItem
- * @returns {?string}
- */
-function getItemDescriptionHTML(aItem) {
-    if (aItem.hasProperty("X-ALT-DESC")) {
-        let fmtType = aItem.getPropertyParameter("X-ALT-DESC", "FMTTYPE");
-        if (fmtType && fmtType.toLowerCase() == "text/html") {
-            let htmlDesc = aItem.getProperty("X-ALT-DESC");
-            if (htmlDesc && htmlDesc.length) {
-                return htmlDesc;
-            }
-        }
-    }
-    if (aItem.hasProperty("DESCRIPTION")) {
-        let plainDesc = aItem.getProperty("DESCRIPTION");
-        if (plainDesc &&
-            /<\/?(?:a|b|br|div|em|font|h[1-6]|hr|i|li|ol|p|span|strong|table|td|th|tr|u|ul)\b/i.test(plainDesc)) {
-            return plainDesc;
-        }
-    }
-    return null;
-}
-
-/**
- * Populate aContainer with sanitized HTML parsed from aHTML.
- *
- * @param {Element} aContainer
- * @param {string} aHTML
- */
-function populateSanitizedHTML(aContainer, aHTML) {
-    while (aContainer.firstChild) {
-        aContainer.firstChild.remove();
-    }
-    let parserUtils = Components.classes["@mozilla.org/parserutils;1"]
-        .getService(Components.interfaces.nsIParserUtils);
-    let flags = Components.interfaces.nsIParserUtils.SanitizerDropForms |
-                Components.interfaces.nsIParserUtils.SanitizerDropMedia;
-    let fragment = parserUtils.parseFragment(
-        aHTML,
-        flags,
-        false,
-        null,
-        aContainer
-    );
-    aContainer.appendChild(fragment);
-}
-
-/**
  * Render an item's description into either a sanitized HTML container (when
  * X-ALT-DESC;FMTTYPE=text/html is present) or the fallback plain-text textbox.
  *
@@ -716,11 +664,11 @@ function populateSanitizedHTML(aContainer, aHTML) {
  * @returns {boolean} True if the item had a non-empty description.
  */
 function renderItemDescription(aItem, aTextbox, aHtmlContainer) {
-    let htmlDesc = getItemDescriptionHTML(aItem);
+    let htmlDesc = cal.getItemDescriptionHTML(aItem);
     if (htmlDesc) {
         aTextbox.setAttribute("hidden", "true");
         aHtmlContainer.removeAttribute("hidden");
-        populateSanitizedHTML(aHtmlContainer, htmlDesc);
+        cal.populateSanitizedHTML(aHtmlContainer, htmlDesc);
 
         if (!aHtmlContainer._calHtmlClickBound) {
             aHtmlContainer._calHtmlClickBound = true;

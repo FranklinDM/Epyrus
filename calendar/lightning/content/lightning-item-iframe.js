@@ -3864,7 +3864,7 @@ function ensureDescriptionHtmlEditorReady(aCallback) {
             }
         }
         if (gDescriptionPendingHtml !== null) {
-            populateSanitizedHTML(editor.contentDocument.body, gDescriptionPendingHtml);
+            cal.populateSanitizedHTML(editor.contentDocument.body, gDescriptionPendingHtml);
             gDescriptionPendingHtml = null;
         }
         if (aCallback) {
@@ -3883,7 +3883,7 @@ function ensureDescriptionHtmlEditorReady(aCallback) {
 }
 
 function initDescriptionEditor(aItem) {
-    let htmlDesc = getItemDescriptionHTML(aItem);
+    let htmlDesc = cal.getItemDescriptionHTML(aItem);
     let rawDesc = htmlDesc || aItem.getProperty("DESCRIPTION") || "";
     setElementValue("item-description", rawDesc);
 
@@ -3917,7 +3917,7 @@ function setDescriptionRichMode(aUseRich) {
         gDescriptionPendingHtml = raw;
         deck.selectedIndex = 1;
         ensureDescriptionHtmlEditorReady(function(aEditor) {
-            populateSanitizedHTML(aEditor.contentDocument.body, raw);
+            cal.populateSanitizedHTML(aEditor.contentDocument.body, raw);
             gDescriptionPendingHtml = null;
         });
     } else {

@@ -247,7 +247,7 @@ function boxAppendBody(box, textString) {
  * PRIVATE: Append an item's description to a tooltip box.
  */
 function boxAppendItemDescription(aBox, aItem, aNeedsSeparator) {
-    let htmlDesc = getItemDescriptionHTML(aItem);
+    let htmlDesc = cal.getItemDescriptionHTML(aItem);
     if (htmlDesc) {
         if (aNeedsSeparator) {
             boxAppendBodySeparator(aBox);
@@ -257,7 +257,7 @@ function boxAppendItemDescription(aBox, aItem, aNeedsSeparator) {
             "div"
         );
         htmlDiv.setAttribute("class", "tooltipBody");
-        populateSanitizedHTML(htmlDiv, htmlDesc);
+        cal.populateSanitizedHTML(htmlDiv, htmlDesc);
         aBox.appendChild(htmlDiv);
         return;
     }
