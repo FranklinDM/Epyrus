@@ -499,6 +499,17 @@ calGoogleSession.prototype = {
         return this.asyncPaginatedRequest(calendarRequest, null, function(data) {
             Array.prototype.push.apply(items, data.items);
         }.bind(this), function() {
+            let hasBirthdays = items.some(aItem =>
+                aItem.id && aItem.id.endsWith("#contacts@group.v.calendar.google.com")
+            );
+            if (!hasBirthdays) {
+                items.push({
+                    id: "addressbook#contacts@group.v.calendar.google.com",
+                    summary: "Birthdays",
+                    accessRole: "reader",
+                    backgroundColor: "#9fe1e7",
+                });
+            }
             return items;
         }.bind(this));
     },

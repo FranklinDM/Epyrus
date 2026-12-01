@@ -15,6 +15,7 @@ pref("calendar.google.migrate", true);
 pref("calendar.google.maxResultsPerRequest", 1000);
 pref("calendar.google.idleTime", 300);
 pref("calendar.google.enableSMSReminders", false);
+pref("calendar.google.ignoredEventTypes", "birthday");
 
 /**
  * Invitations and notifications.

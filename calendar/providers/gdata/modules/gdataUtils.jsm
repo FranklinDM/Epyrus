@@ -1039,12 +1039,27 @@ ItemSaver.prototype = {
             // exception items, as the master item might be after the exception in the
             // stream.
 
+            let ignoredEventTypes = new Set(
+                Preferences.get("calendar.google.ignoredEventTypes", "birthday")
+                           .split(",")
+                           .map(aType => aType.trim())
+                           .filter(Boolean)
+            );
+            if (this.calendar.isBirthdayCalendar) {
+                ignoredEventTypes.delete("birthday");
+            }
+
             let total = aData.items.length;
             let committedUnits = 0;
             this.activity.addTotal(total);
 
             for (let cur = 0; cur < total; cur++) {
                 let entry = aData.items[cur];
+                if (entry.eventType && ignoredEventTypes.has(entry.eventType)) {
+                    cal.LOG("[calGoogleCalendar] Skipping ignored eventType " +
+                            entry.eventType + " (" + entry.id + ") on " + this.calendar.name);
+                    continue;
+                }
                 let metaData = Object.create(null);
                 let item = JSONToEvent(entry, this.calendar, defaultReminders, null, metaData);
                 LOGitem(item);

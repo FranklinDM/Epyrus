@@ -101,6 +101,7 @@ calGoogleCalendar.prototype = {
     },
 
     get isDefaultCalendar() { return this.mCalendarName ? !this.mCalendarName.endsWith("@group.calendar.google.com") : false; },
+    get isBirthdayCalendar() { return Boolean(this.mCalendarName && this.mCalendarName.endsWith("#contacts@group.v.calendar.google.com")); },
 
     /*
      * implement calICalendar
@@ -194,7 +195,8 @@ calGoogleCalendar.prototype = {
         let extraParts = Array.slice(arguments);
         let eventsURI = null;
         if (this.mCalendarName) {
-            let encodedName = encodeURIComponent(this.mCalendarName);
+            let targetName = this.isBirthdayCalendar ? "primary" : this.mCalendarName;
+            let encodedName = encodeURIComponent(targetName);
             let parts = ["calendars", encodedName].concat(Array.filter(extraParts, Boolean));
             eventsURI = API_BASE.EVENTS + parts.join("/");
         }
@@ -705,7 +707,7 @@ calGoogleCalendar.prototype = {
 
         // Update the calendar settings
         let calendarPromise = Promise.resolve();
-        if (this.mCalendarName && this.checkThrottle("calendarList")) {
+        if (this.mCalendarName && !this.isBirthdayCalendar && this.checkThrottle("calendarList")) {
             let calendarRequest = new calGoogleRequest();
             calendarRequest.calendar = this;
             calendarRequest.type = calendarRequest.GET;
@@ -733,6 +735,9 @@ calGoogleCalendar.prototype = {
         eventsRequest.type = eventsRequest.GET;
         eventsRequest.uri = this.createEventsURI("events");
         eventsRequest.addQueryParameter("maxResults", maxResults);
+        if (this.isBirthdayCalendar) {
+            eventsRequest.addQueryParameter("eventTypes", "birthday");
+        }
         let syncToken = this.getProperty("syncToken.events");
         if (syncToken) {
             eventsRequest.addQueryParameter("showDeleted", "true");
