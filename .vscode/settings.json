@@ -1,0 +1,14 @@
+{
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.cache/**": true,
+        "**/.fuse_hidden*": true,
+        "**/.git/objects/**": true,
+        "**/.idea/**": true,
+        "**/.ruff_cache": true,
+        "**/.vs": true,
+        "**/node_modules/**": true,
+        "**/tmp/**": true,
+        "**/obj-**": true
+    }
+}
