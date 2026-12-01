@@ -51,8 +51,8 @@
                   type="bool"/>
 
       <!-- Tracking -->
-      <preference id="privacy.donottrackheader.enabled"
-                  name="privacy.donottrackheader.enabled"
+      <preference id="privacy.GPCheader.enabled"
+                  name="privacy.GPCheader.enabled"
                   type="bool"/>
     </preferences>
 
@@ -139,17 +139,17 @@
       <separator class="thin"/>
 
       <hbox>
-        <checkbox id="privacyDoNotTrackCheckbox"
-                  label="&dntTrackingNotOkay.label2;"
-                  accesskey="&dntTrackingNotOkay.accesskey;"
-                  preference="privacy.donottrackheader.enabled"/>
+        <checkbox id="privacyGPCCheckbox"
+                  label="&sendGPCheader.label;"
+                  accesskey="&sendGPCheader.accesskey;"
+                  preference="privacy.GPCheader.enabled"/>
         <spacer flex="1"/>
       </hbox>
       <hbox>
-        <label id="doNotTrackInfo"
+        <label id="GPCInfo"
                class="text-link"
-               href="https://www.mozilla.org/dnt"
-               value="&doNotTrackInfo.label;"/>
+               href="https://globalprivacycontrol.org/"
+               value="&GPCInfo.label;"/>
         <spacer flex="1"/>
       </hbox>
     </groupbox>

@@ -102,7 +102,7 @@ var MailMigrator = {
   _migrateUI: function() {
     // The code for this was ported from
     // mozilla/browser/components/nsBrowserGlue.js
-    const UI_VERSION = 15;
+    const UI_VERSION = 16;
     const MESSENGER_DOCURL = "chrome://messenger/content/messenger.xul";
     const UI_VERSION_PREF = "mail.ui-rdf.version";
     let currentUIVersion = 0;
@@ -356,6 +356,15 @@ var MailMigrator = {
               Services.prefs.getIntPref(soundPref + ".type") == 0) {
             Services.prefs.setBoolPref(soundPref, false);
           }
+        }
+      }
+
+      if (currentUIVersion < 16) {
+        // DoNotTrack is now GPC. Carry across user preference.
+        if (Services.prefs.prefHasUserValue("privacy.donottrackheader.enabled")) {
+          let dntEnabled = Services.prefs.getBoolPref("privacy.donottrackheader.enabled");
+          Services.prefs.setBoolPref("privacy.GPCheader.enabled", dntEnabled);
+          Services.prefs.clearUserPref("privacy.donottrackheader.enabled");
         }
       }
 
