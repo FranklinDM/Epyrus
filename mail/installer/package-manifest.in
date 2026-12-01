@@ -180,8 +180,6 @@
 @RESPATH@/components/aboutRedirector.js
 @RESPATH@/components/activity.xpt
 @RESPATH@/components/activityComponents.manifest
-@RESPATH@/components/cloudFileComponents.manifest
-@RESPATH@/components/cloudfile.xpt
 @RESPATH@/components/addrbook.xpt
 @RESPATH@/components/fts3tok.xpt
 @RESPATH@/components/folderLookupService.js
@@ -212,8 +210,6 @@
 @RESPATH@/components/nsActivity.js
 @RESPATH@/components/nsActivityManager.js
 @RESPATH@/components/nsActivityManagerUI.js
-@RESPATH@/components/nsHightail.js
-@RESPATH@/components/nsBox.js
 @RESPATH@/components/nsAddrbook.manifest
 @RESPATH@/components/nsMailNewsCommandLineHandler.js
 @RESPATH@/components/nsNewsAutoCompleteSearch.js

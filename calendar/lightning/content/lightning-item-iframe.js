@@ -20,13 +20,6 @@ Components.utils.import("resource://gre/modules/PluralForm.jsm");
 Components.utils.import("resource://gre/modules/Preferences.jsm");
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
 
-try {
-    Components.utils.import("resource:///modules/cloudFileAccounts.js");
-} catch (e) {
-    // This will fail on Seamonkey, but thats ok since the pref for cloudfiles
-    // is false, which means the UI will not be shown
-}
-
 // the following variables are constructed if the jsContext this file
 // belongs to gets constructed. all those variables are meant to be accessed
 // from within this file only.
@@ -226,9 +219,6 @@ function receiveMessage(aEvent) {
             });
             break;
         }
-        case "attachFileByAccountKey":
-            attachFileByAccountKey(aEvent.data.accountKey);
-            break;
     }
 }
 
@@ -528,7 +518,6 @@ function loadDialog(aItem) {
     loadCategories(aItem);
 
     // Attachment
-    loadCloudProviders();
     let hasAttachments = capSupported("attachments");
     let attachments = aItem.getAttachments({});
     if (hasAttachments && attachments && attachments.length > 0) {
@@ -1733,65 +1722,6 @@ function updateConfigState(aArg) {
 }
 
 /**
- * Add menu items to the UI for attaching files using cloud providers.
- */
-function loadCloudProviders() {
-    let cloudFileEnabled = Preferences.get("mail.cloud_files.enabled", false);
-    let cmd = document.getElementById("cmd_attach_cloud");
-    let message = {
-        command: "setElementAttribute",
-        argument: { id: "cmd_attach_cloud", attribute: "hidden", value: null }
-    };
-
-    if (!cloudFileEnabled) {
-        // If cloud file support is disabled, just hide the attach item
-        cmd.hidden = true;
-        message.argument.value = true;
-        sendMessage(message);
-        return;
-    }
-
-    let isHidden = cloudFileAccounts.accounts.length == 0;
-    cmd.hidden = isHidden;
-    message.argument.value = isHidden;
-    sendMessage(message);
-
-    let itemObjects = [];
-
-    for (let cloudProvider of cloudFileAccounts.accounts) {
-        // Create a serializable object to pass in a message outside the iframe
-        let itemObject = {};
-        itemObject.displayName = cloudFileAccounts.getDisplayName(cloudProvider);
-        itemObject.label = cal.calGetString("calendar-event-dialog", "attachViaFilelink", [itemObject.displayName]);
-        itemObject.cloudProviderAccountKey = cloudProvider.accountKey;
-        if (cloudProvider.iconClass) {
-            itemObject.class = "menuitem-iconic";
-            itemObject.image = cloudProvider.iconClass;
-        }
-
-        itemObjects.push(itemObject);
-
-        // Create a menu item from the serializable object
-        let item = createXULElement("menuitem");
-        item.setAttribute("label", itemObject.label);
-        item.setAttribute("observes", "cmd_attach_cloud");
-        item.setAttribute("oncommand", "attachFile(event.target.cloudProvider); event.stopPropagation();");
-
-        if (itemObject.class) {
-            item.setAttribute("class", itemObject.class);
-            item.setAttribute("image", itemObject.image);
-        }
-
-        // Add the menu item to places inside the iframe where we advertise cloud providers
-        let attachmentPopup = document.getElementById("attachment-popup");
-        attachmentPopup.appendChild(item).cloudProvider = cloudProvider;
-    }
-
-    // Add the items to places outside the iframe where we advertise cloud providers
-    sendMessage({ command: "loadCloudProviders", items: itemObjects });
-}
-
-/**
  * Prompts the user to attach an url to this item.
  */
 function attachURL() {
@@ -1815,20 +1745,6 @@ function attachURL() {
                 // TODO We might want to show a warning instead of just not
                 // adding the file
             }
-        }
-    }
-}
-
-/**
- * Attach a file using a cloud provider, identified by its accountKey.
- *
- * @param {string} aAccountKey  The accountKey for a cloud provider
- */
-function attachFileByAccountKey(aAccountKey) {
-    for (let cloudProvider of cloudFileAccounts.accounts) {
-        if (aAccountKey == cloudProvider.accountKey) {
-            attachFile(cloudProvider);
-            return;
         }
     }
 }
@@ -2023,19 +1939,12 @@ function addAttachment(attachment, cloudProvider) {
             listItem.setAttribute("image", "moz-icon://" + attachment.uri);
         } else {
             let leafName = attachment.getParameter("FILENAME");
-            let providerType = attachment.getParameter("PROVIDER");
-            let cloudFileEnabled = Preferences.get("mail.cloud_files.enabled", false);
 
             if (leafName) {
                 // TODO security issues?
                 listItem.setAttribute("label", leafName);
             }
-            if (providerType && cloudFileEnabled) {
-                let provider = cloudFileAccounts.getProviderForType(providerType);
-                listItem.setAttribute("image", provider.iconClass);
-            } else {
-                listItem.setAttribute("image", "moz-icon://dummy.html");
-            }
+            listItem.setAttribute("image", "moz-icon://dummy.html");
         }
 
         // Now that everything is set up, add it to the attachment box.

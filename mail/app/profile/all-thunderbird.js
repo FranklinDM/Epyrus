@@ -524,15 +524,6 @@ pref("mail.compose.attachment_reminder_keywords", "chrome://messenger/locale/mes
 // show an alert on send?
 pref("mail.compose.attachment_reminder_aggressive", true);
 
-// True if the user should be notified when attaching big files
-pref("mail.compose.big_attachments.notify", false);
-// Size (in kB) to automatically prompt for conversion of attachments to
-// cloud links
-pref("mail.compose.big_attachments.threshold_kb", 5120);
-// True if the user should be notified that links will be inserted into
-// their message when the upload is completed
-pref("mail.compose.big_attachments.insert_notification", true);
-
 // Instrumentation is currently unfinished, do not enable it.
 // Set this to false to prevent instrumentation from happening, e.g., user
 // has opted out, or an enterprise wants to disable it from the get go.
@@ -811,11 +802,6 @@ pref("mail.chat.play_sound", true);
 pref("mail.chat.play_sound.type", 0);
 // if sound is user specified, this needs to be a file url
 pref("mail.chat.play_sound.url", "");
-
-// BigFiles
-pref("mail.cloud_files.enabled", false);
-pref("mail.cloud_files.inserted_urls.footer.link", "");
-pref("mail.cloud_files.learn_more_url", "");
 
 // Ignore threads
 pref("mail.ignore_thread.learn_more_url", "");

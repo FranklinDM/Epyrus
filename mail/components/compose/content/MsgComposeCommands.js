@@ -9,7 +9,6 @@
 // Ensure the activity modules are loaded for this window.
 Components.utils.import("resource:///modules/activity/activityModules.js");
 Components.utils.import("resource:///modules/attachmentChecker.js");
-Components.utils.import("resource:///modules/cloudFileAccounts.js");
 Components.utils.import("resource:///modules/mimeParser.jsm");
 Components.utils.import("resource:///modules/errUtils.js");
 Components.utils.import("resource:///modules/folderUtils.jsm");
@@ -623,22 +622,6 @@ var defaultController = {
       }
     },
 
-    cmd_attachCloud: {
-      isEnabled: function() {
-        // Hide the command entirely if there are no cloud accounts or
-        // the feature is disbled.
-        let cmd = document.getElementById("cmd_attachCloud");
-        cmd.hidden = !Services.prefs.getBoolPref("mail.cloud_files.enabled") ||
-                     (cloudFileAccounts.accounts.length == 0) ||
-                     Services.io.offline;
-        return !cmd.hidden && !gWindowLocked;
-      },
-      doCommand: function() {
-        // We should never actually call this, since the <command> node calls
-        // a different function.
-      }
-    },
-
     cmd_attachPage: {
       isEnabled: function() {
         return !gWindowLocked;
@@ -922,31 +905,6 @@ var attachmentBucketController = {
       },
       doCommand: function() {
         RenameSelectedAttachment();
-      }
-    },
-
-    cmd_convertCloud: {
-      isEnabled: function() {
-        // Hide the command entirely if Filelink is disabled, or if there are
-        // no cloud accounts.
-        let cmd = document.getElementById("cmd_convertCloud");
-
-        cmd.hidden = (!Services.prefs.getBoolPref("mail.cloud_files.enabled") ||
-                      cloudFileAccounts.accounts.length == 0) ||
-                      Services.io.offline;
-        if (cmd.hidden)
-          return false;
-
-        let bucket = document.getElementById("attachmentBucket");
-        for (let item of bucket.selectedItems) {
-          if (item.uploading)
-            return false;
-        }
-        return true;
-      },
-      doCommand: function() {
-        // We should never actually call this, since the <command> node calls
-        // a different function.
       }
     },
 
@@ -1247,8 +1205,6 @@ function updateEditItems()
 
 function updateAttachmentItems()
 {
-  goUpdateCommand("cmd_attachCloud");
-  goUpdateCommand("cmd_convertCloud");
   goUpdateCommand("cmd_convertAttachment");
   goUpdateCommand("cmd_cancelUpload");
   goUpdateCommand("cmd_delete");
@@ -4173,29 +4129,20 @@ function AddAttachments(aAttachments, aCallback)
     }
     item.addEventListener("command", OpenSelectedAttachment, false);
 
-    if (attachment.sendViaCloud) {
-      try {
-        let cloudProvider = cloudFileAccounts.getAccount(attachment.cloudProviderKey);
-        item.cloudProvider = cloudProvider;
-        item.image = cloudProvider.iconClass;
-        item.originalUrl = attachment.url;
-      } catch (ex) {dump(ex);}
+    // For local file urls, we are better off using the full file url because
+    // moz-icon will actually resolve the file url and get the right icon from
+    // the file url. All other urls, we should try to extract the file name from
+    // them. This fixes issues where an icon wasn't showing up if you dragged a
+    // web url that had a query or reference string after the file name and for
+    // mailnews urls where the filename is hidden in the url as a &filename=
+    // part.
+    let url = Services.io.newURI(attachment.url, null, null);
+    if (url instanceof Components.interfaces.nsIURL &&
+        url.fileName && !url.schemeIs("file")) {
+      item.image = "moz-icon://" + url.fileName;
+    } else {
+      item.image = "moz-icon:" + attachment.url;
     }
-    else {
-      // For local file urls, we are better off using the full file url because
-      // moz-icon will actually resolve the file url and get the right icon from
-      // the file url. All other urls, we should try to extract the file name from
-      // them. This fixes issues where an icon wasn't showing up if you dragged a
-      // web url that had a query or reference string after the file name and for
-      // mailnews urls where the filename is hidden in the url as a &filename=
-      // part.
-      let url = Services.io.newURI(attachment.url, null, null);
-      if (url instanceof Components.interfaces.nsIURL &&
-          url.fileName && !url.schemeIs("file"))
-        item.image = "moz-icon://" + url.fileName;
-      else
-        item.image = "moz-icon:" + attachment.url;
-      }
 
     items.push(item);
 
