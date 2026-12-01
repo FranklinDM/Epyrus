@@ -58,7 +58,7 @@ calGoogleCalendar.prototype = {
     }),
 
     /* Used to reset the local cache between releases */
-    CACHE_DB_VERSION: 3,
+    CACHE_DB_VERSION: 4,
 
     /* Member Variables */
     mCalendarName: null,
@@ -636,6 +636,12 @@ calGoogleCalendar.prototype = {
             if (this.mCalendarName && this.mCalendarName == birthdayCalendar) {
                 needsReset = true;
             }
+        }
+
+        if (cacheVersion < 4) {
+            // Reset cache so ignored event types (e.g., primary calendar
+            // birthdays) are purged and re-synced cleanly.
+            needsReset = true;
         }
 
         // Migration all done. Reset if requested.
