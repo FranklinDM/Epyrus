@@ -19,6 +19,7 @@ Components.utils.import("resource:///modules/mailServices.js");
 Components.utils.import("resource://gre/modules/PluralForm.jsm");
 Components.utils.import("resource://gre/modules/Preferences.jsm");
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Components.utils.import("resource://gre/modules/InlineSpellChecker.jsm");
 
 // the following variables are constructed if the jsContext this file
 // belongs to gets constructed. all those variables are meant to be accessed
@@ -200,6 +201,9 @@ function receiveMessage(aEvent) {
         case "toggleTimezoneLinks":
             gTimezonesEnabled = aEvent.data.checked;
             updateDateTime();
+            break;
+        case "toggleRichDescription":
+            setDescriptionRichMode(aEvent.data.checked);
             break;
         case "toggleLink": {
             let newUrl = window.calendarItem.getProperty("URL") || "";
@@ -542,7 +546,7 @@ function loadDialog(aItem) {
     updateItemURL(showLink, itemUrl);
 
     // Description
-    setElementValue("item-description", aItem.getProperty("DESCRIPTION"));
+    initDescriptionEditor(aItem);
 
     // Task completed date
     if (aItem.completedDate) {
@@ -1261,7 +1265,12 @@ function saveDialog(item) {
     }
 
     // Description
-    setItemProperty(item, "DESCRIPTION", getElementValue("item-description"));
+    syncDescriptionEditorToTextbox();
+    let descValue = getElementValue("item-description");
+    setItemProperty(item, "DESCRIPTION", descValue);
+    if (item.hasProperty("X-ALT-DESC")) {
+        setItemProperty(item, "X-ALT-DESC", descValue);
+    }
 
     // Event Status
     if (isEvent(item)) {
@@ -3805,4 +3814,209 @@ function applyValues(aType) {
             }
         }
     });
+}
+
+
+var gDescriptionHtmlEditorReady = false;
+var gDescriptionPendingHtml = null;
+
+function getDescriptionHtmlEditor() {
+    return document.getElementById("item-description-html-editor");
+}
+
+function GetCurrentEditorElement() {
+    return getDescriptionHtmlEditor();
+}
+
+function ensureDescriptionHtmlEditorReady(aCallback) {
+    let editor = getDescriptionHtmlEditor();
+    if (!editor) {
+        return;
+    }
+    if (gDescriptionHtmlEditorReady && editor.contentDocument && editor.contentDocument.body) {
+        if (aCallback) {
+            aCallback(editor);
+        }
+        return;
+    }
+
+    let finishInit = function() {
+        try {
+            editor.makeEditable("html", false);
+        } catch (e) {
+            // Editor may already be editable.
+        }
+        if (typeof SetupHTMLEditorCommands == "function") {
+            try {
+                SetupHTMLEditorCommands();
+            } catch (e) {
+                // Commands may already be registered.
+            }
+        }
+        gDescriptionHtmlEditorReady = true;
+        if (gIsReadOnly) {
+            try {
+                let nsIPlaintextEditor = Components.interfaces.nsIPlaintextEditor;
+                editor.getEditor(editor.contentWindow).flags |=
+                    nsIPlaintextEditor.eEditorReadonlyMask;
+            } catch (e) {
+                // Ignore if editor not ready.
+            }
+        }
+        if (gDescriptionPendingHtml !== null) {
+            populateSanitizedHTML(editor.contentDocument.body, gDescriptionPendingHtml);
+            gDescriptionPendingHtml = null;
+        }
+        if (aCallback) {
+            aCallback(editor);
+        }
+    };
+
+    if (editor.contentDocument && editor.contentDocument.readyState == "complete") {
+        finishInit();
+    } else {
+        editor.addEventListener("load", function onEditorLoad() {
+            editor.removeEventListener("load", onEditorLoad, true);
+            finishInit();
+        }, true);
+    }
+}
+
+function initDescriptionEditor(aItem) {
+    let htmlDesc = getItemDescriptionHTML(aItem);
+    let rawDesc = htmlDesc || aItem.getProperty("DESCRIPTION") || "";
+    setElementValue("item-description", rawDesc);
+
+    let useRich = Boolean(htmlDesc);
+    setDescriptionRichMode(useRich);
+    sendMessage({
+        command: "setElementAttribute",
+        argument: {
+            id: "cmd_description_plain",
+            attribute: "checked",
+            value: useRich ? "false" : "true",
+        },
+    });
+    sendMessage({
+        command: "setElementAttribute",
+        argument: {
+            id: "cmd_description_html",
+            attribute: "checked",
+            value: useRich ? "true" : "false",
+        },
+    });
+}
+
+function setDescriptionRichMode(aUseRich) {
+    let deck = document.getElementById("item-description-deck");
+    if (!deck) {
+        return;
+    }
+    if (aUseRich) {
+        let raw = getElementValue("item-description") || "";
+        gDescriptionPendingHtml = raw;
+        deck.selectedIndex = 1;
+        ensureDescriptionHtmlEditorReady(function(aEditor) {
+            populateSanitizedHTML(aEditor.contentDocument.body, raw);
+            gDescriptionPendingHtml = null;
+        });
+    } else {
+        syncDescriptionEditorToTextbox();
+        deck.selectedIndex = 0;
+    }
+}
+
+function syncDescriptionEditorToTextbox() {
+    let deck = document.getElementById("item-description-deck");
+    if (!deck || deck.selectedIndex != 1) {
+        return;
+    }
+    let editor = getDescriptionHtmlEditor();
+    if (gDescriptionHtmlEditorReady && editor && editor.contentDocument && editor.contentDocument.body) {
+        setElementValue("item-description", editor.contentDocument.body.innerHTML);
+    }
+}
+
+
+var gDescriptionSpellChecker = new InlineSpellChecker();
+
+function onDescriptionContextShowing(aEvent) {
+    let popup = document.getElementById("item-description-html-context");
+    if (aEvent.target != popup) {
+        return;
+    }
+    goUpdateGlobalEditMenuItems();
+
+    let editor = getDescriptionHtmlEditor();
+    if (!editor || !gDescriptionHtmlEditorReady) {
+        return;
+    }
+
+    let noSuggestions = document.getElementById("desc-spell-no-suggestions");
+    let addToDict = document.getElementById("desc-spell-add-to-dictionary");
+    let sugSep = document.getElementById("desc-spell-suggestions-separator");
+    let checkEnabled = document.getElementById("desc-spell-check-enabled");
+    let dictMenu = document.getElementById("desc-spell-dictionaries");
+    let dictPopup = document.getElementById("desc-spell-dictionaries-menu");
+    let checkSep = document.getElementById("desc-spell-check-separator");
+
+    gDescriptionSpellChecker.init(editor.getEditor(editor.contentWindow));
+    gDescriptionSpellChecker.initFromEvent(
+        document.popupRangeParent,
+        document.popupRangeOffset
+    );
+
+    let onMisspelling = gDescriptionSpellChecker.overMisspelling;
+    addToDict.hidden = !onMisspelling;
+    sugSep.hidden = !onMisspelling;
+
+    let numSug = 0;
+    if (onMisspelling) {
+        numSug = gDescriptionSpellChecker.addSuggestionsToMenu(popup, addToDict, 5);
+    }
+    noSuggestions.hidden = !onMisspelling || numSug > 0;
+
+    let canSpell = gDescriptionSpellChecker.canSpellCheck;
+    checkSep.hidden = !canSpell;
+    checkEnabled.hidden = !canSpell;
+    checkEnabled.setAttribute("checked", gDescriptionSpellChecker.enabled ? "true" : "false");
+
+    while (dictPopup.firstChild) {
+        dictPopup.firstChild.remove();
+    }
+    let numDicts = 0;
+    if (canSpell && gDescriptionSpellChecker.enabled) {
+        numDicts = gDescriptionSpellChecker.addDictionaryListToMenu(dictPopup, null);
+    }
+    dictMenu.hidden = !canSpell || !gDescriptionSpellChecker.enabled || numDicts == 0;
+}
+
+function onDescriptionContextHiding(aEvent) {
+    let popup = document.getElementById("item-description-html-context");
+    if (aEvent && aEvent.target != popup) {
+        return;
+    }
+    gDescriptionSpellChecker.clearSuggestionsFromMenu();
+    gDescriptionSpellChecker.clearDictionaryListFromMenu();
+}
+
+function insertDescriptionHtmlLink() {
+    if (gIsReadOnly) {
+        return;
+    }
+    let result = { value: "https://" };
+    let ok = Services.prompt.prompt(
+        window,
+        cal.calGetString("calendar-event-dialog", "specifyLinkLocation"),
+        cal.calGetString("calendar-event-dialog", "enterLinkLocation"),
+        result,
+        null,
+        { value: 0 }
+    );
+    if (ok && result.value) {
+        ensureDescriptionHtmlEditorReady(function(aEditor) {
+            aEditor.contentWindow.focus();
+            aEditor.contentDocument.execCommand("createLink", false, result.value);
+        });
+    }
 }

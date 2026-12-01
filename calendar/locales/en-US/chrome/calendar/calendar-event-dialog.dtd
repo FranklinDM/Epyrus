@@ -152,6 +152,12 @@
 <!ENTITY  event.menu.options.show.time.busy.accesskey         "B">
 <!ENTITY  event.menu.options.show.time.free.label             "Free">
 <!ENTITY  event.menu.options.show.time.free.accesskey         "F">
+<!ENTITY event.menu.options.descriptionformat.label           "Description Format">
+<!ENTITY event.menu.options.descriptionformat.accesskey       "F">
+<!ENTITY event.menu.options.descriptionformat.plain.label     "Plain Text Only">
+<!ENTITY event.menu.options.descriptionformat.plain.accesskey "P">
+<!ENTITY event.menu.options.descriptionformat.html.label      "Rich Text (HTML) Only">
+<!ENTITY event.menu.options.descriptionformat.html.accesskey  "R">
 
 <!ENTITY event.invite.attendees.label                     "Invite Attendees…">
 <!ENTITY event.invite.attendees.accesskey                 "I">
@@ -227,6 +233,8 @@
 <!ENTITY event.reminder.accesskey                         "m">
 <!ENTITY event.description.label                          "Description:" >
 <!ENTITY event.description.accesskey                      "p">
+<!ENTITY event.description.link.label                     "Insert Link">
+<!ENTITY event.description.clearformatting.label          "Remove All Text Styles">
 <!ENTITY event.attachments.label                          "Attachments:" >
 <!ENTITY event.attachments.accesskey                      "h" >
 <!ENTITY event.attachments.menubutton.label               "Attach">

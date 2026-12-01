@@ -99,6 +99,12 @@
                    persist="checked"
                    checked="false"
                    oncommand="toggleTimezoneLinks()"/>
+          <command id="cmd_description_plain"
+                   checked="true"
+                   oncommand="setDescriptionFormat(false)"/>
+          <command id="cmd_description_html"
+                   checked="false"
+                   oncommand="setDescriptionFormat(true)"/>
         </commandset>
 
         <keyset id="calendar-event-dialog-keyset">

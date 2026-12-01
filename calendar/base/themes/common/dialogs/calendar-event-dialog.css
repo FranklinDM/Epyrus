@@ -579,3 +579,26 @@ freebusy-day > box {
   color: -moz-FieldText;
   border: 1px solid ThreeDShadow;
 }
+
+#item-description-html-editor {
+  min-height: 12em;
+  border: 1px solid ThreeDShadow;
+  background-color: -moz-Field;
+}
+
+#descLinkButton {
+  -moz-image-region: rect(96px 16px 112px 0px);
+}
+
+#descLinkButton[disabled="true"] {
+  -moz-image-region: rect(96px 16px 112px 0px);
+  opacity: 0.4;
+}
+
+#descClearFormattingButton {
+  -moz-image-region: rect(272px 16px 288px 0px);
+}
+
+#descClearFormattingButton[disabled="true"] {
+  -moz-image-region: rect(256px 16px 272px 0px);
+}

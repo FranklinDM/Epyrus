@@ -185,6 +185,12 @@
              persist="checked"
              checked="false"
              oncommand="toggleTimezoneLinks()"/>
+    <command id="cmd_description_plain"
+             checked="true"
+             oncommand="setDescriptionFormat(false)"/>
+    <command id="cmd_description_html"
+             checked="false"
+             oncommand="setDescriptionFormat(true)"/>
   </commandset>
 
   <keyset id="calendar-event-dialog-keyset">
@@ -440,6 +446,27 @@
                     type="checkbox"
                     command="cmd_timezone"
                     disable-on-readonly="true"/>
+          <menu id="options-description-format-menu"
+                label="&event.menu.options.descriptionformat.label;"
+                accesskey="&event.menu.options.descriptionformat.accesskey;"
+                disable-on-readonly="true">
+            <menupopup id="options-description-format-menupopup">
+              <menuitem id="options-description-format-plain-menuitem"
+                        label="&event.menu.options.descriptionformat.plain.label;"
+                        accesskey="&event.menu.options.descriptionformat.plain.accesskey;"
+                        type="radio"
+                        name="description-format"
+                        command="cmd_description_plain"
+                        disable-on-readonly="true"/>
+              <menuitem id="options-description-format-html-menuitem"
+                        label="&event.menu.options.descriptionformat.html.label;"
+                        accesskey="&event.menu.options.descriptionformat.html.accesskey;"
+                        type="radio"
+                        name="description-format"
+                        command="cmd_description_html"
+                        disable-on-readonly="true"/>
+            </menupopup>
+          </menu>
           <menuseparator id="options-menuseparator1"/>
           <menu id="options-priority-menu"
                 label="&event.menu.options.priority2.label;"

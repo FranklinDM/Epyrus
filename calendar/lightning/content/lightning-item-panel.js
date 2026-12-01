@@ -868,6 +868,14 @@ function toggleTimezoneLinks() {
     sendMessage({ command: "toggleTimezoneLinks", checked: !currentState });
 }
 
+function setDescriptionFormat(aUseRich) {
+    document.getElementById("cmd_description_plain")
+            .setAttribute("checked", aUseRich ? "false" : "true");
+    document.getElementById("cmd_description_html")
+            .setAttribute("checked", aUseRich ? "true" : "false");
+    sendMessage({ command: "toggleRichDescription", checked: aUseRich });
+}
+
 /**
  * Toggles the visibility of the related link (rfc2445 URL property).
  */

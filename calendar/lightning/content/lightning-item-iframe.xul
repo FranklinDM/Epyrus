@@ -6,6 +6,9 @@
 <!-- XXX some of these css files may not be needed here.
     widget-bindings.css definitely is needed here -->
 <?xml-stylesheet type="text/css" href="chrome://global/skin/global.css"?>
+<?xml-stylesheet type="text/css" href="chrome://messenger/skin/messengercompose/messengercompose.css"?>
+<?xul-overlay href="chrome://global/content/editMenuOverlay.xul"?>
+<?xul-overlay href="chrome://editor/content/editorOverlay.xul"?>
 <?xml-stylesheet type="text/css" href="chrome://calendar-common/skin/calendar-alarms.css"?>
 <?xml-stylesheet type="text/css" href="chrome://calendar-common/skin/calendar-attendees.css"?>
 <?xml-stylesheet type="text/css" href="chrome://calendar/content/widgets/calendar-widget-bindings.css"?>
@@ -21,10 +24,12 @@
     <!ENTITY % globalDTD SYSTEM "chrome://calendar/locale/global.dtd">
     <!ENTITY % calendarDTD SYSTEM "chrome://calendar/locale/calendar.dtd">
     <!ENTITY % eventDialogDTD SYSTEM "chrome://calendar/locale/calendar-event-dialog.dtd">
+    <!ENTITY % textcontextDTD SYSTEM "chrome://global/locale/textcontext.dtd">
     %brandDTD;
     %globalDTD;
     %calendarDTD;
     %eventDialogDTD;
+    %textcontextDTD;
 ]>
 
 <!-- Vbox id is changed during excution to allow different treatment.
@@ -36,6 +41,10 @@
       xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
 
   <!-- Javascript includes -->
+  <script type="application/javascript"
+          src="chrome://global/content/editMenuOverlay.js"/>
+  <script type="application/javascript"
+          src="chrome://editor/content/editor.js"/>
   <script type="application/javascript"
           src="chrome://lightning/content/lightning-item-iframe.js"/>
   <script type="application/javascript"
@@ -569,11 +578,109 @@
         <tabpanels id="event-grid-tabpanels"
                    flex="1">
           <tabpanel id="event-grid-tabpanel-description">
-            <textbox id="item-description"
-                     disable-on-readonly="true"
-                     flex="1"
-                     multiline="true"
-                     rows="12"/>
+            <deck id="item-description-deck" flex="1">
+              <textbox id="item-description"
+                       disable-on-readonly="true"
+                       flex="1"
+                       multiline="true"
+                       rows="12"/>
+              <vbox flex="1">
+                <commandset id="editMenuCommands"/>
+                <commandset id="composerStyleMenuItems"/>
+                <commandset id="composerListMenuItems"/>
+                <menupopup id="item-description-html-context"
+                           onpopupshowing="onDescriptionContextShowing(event);"
+                           onpopuphiding="onDescriptionContextHiding(event);">
+                  <menuitem id="desc-spell-no-suggestions"
+                            disabled="true"
+                            label="&spellNoSuggestions.label;"/>
+                  <menuitem id="desc-spell-add-to-dictionary"
+                            label="&spellAddToDictionary.label;"
+                            accesskey="&spellAddToDictionary.accesskey;"
+                            oncommand="gDescriptionSpellChecker.addToDictionary();"/>
+                  <menuseparator id="desc-spell-suggestions-separator"/>
+                  <menuitem label="&undoCmd.label;"
+                            accesskey="&undoCmd.accesskey;"
+                            command="cmd_undo"/>
+                  <menuitem label="&event.menu.edit.redo.label;"
+                            accesskey="&event.menu.edit.redo.accesskey;"
+                            command="cmd_redo"/>
+                  <menuseparator/>
+                  <menuitem label="&cutCmd.label;"
+                            accesskey="&cutCmd.accesskey;"
+                            command="cmd_cut"/>
+                  <menuitem label="&copyCmd.label;"
+                            accesskey="&copyCmd.accesskey;"
+                            command="cmd_copy"/>
+                  <menuitem label="&pasteCmd.label;"
+                            accesskey="&pasteCmd.accesskey;"
+                            command="cmd_paste"/>
+                  <menuitem label="&deleteCmd.label;"
+                            accesskey="&deleteCmd.accesskey;"
+                            command="cmd_delete"/>
+                  <menuseparator/>
+                  <menuitem label="&selectAllCmd.label;"
+                            accesskey="&selectAllCmd.accesskey;"
+                            command="cmd_selectAll"/>
+                  <menuseparator id="desc-spell-check-separator"/>
+                  <menuitem id="desc-spell-check-enabled"
+                            type="checkbox"
+                            label="&spellCheckToggle.label;"
+                            accesskey="&spellCheckToggle.accesskey;"
+                            oncommand="gDescriptionSpellChecker.toggleEnabled();"/>
+                  <menu id="desc-spell-dictionaries"
+                        label="&spellDictionaries.label;"
+                        accesskey="&spellDictionaries.accesskey;">
+                    <menupopup id="desc-spell-dictionaries-menu"/>
+                  </menu>
+                </menupopup>
+                <toolbar class="chromeclass-toolbar" id="FormatToolbar">
+                  <toolbarbutton id="boldButton"
+                                 class="formatting-button"
+                                 type="checkbox"
+                                 autoCheck="false"
+                                 observes="cmd_bold"/>
+                  <toolbarbutton id="italicButton"
+                                 class="formatting-button"
+                                 type="checkbox"
+                                 autoCheck="false"
+                                 observes="cmd_italic"/>
+                  <toolbarbutton id="underlineButton"
+                                 class="formatting-button"
+                                 type="checkbox"
+                                 autoCheck="false"
+                                 observes="cmd_underline"/>
+                  <toolbarseparator class="toolbarseparator-standard"/>
+                  <toolbarbutton id="ulButton"
+                                 class="formatting-button"
+                                 type="checkbox"
+                                 autoCheck="false"
+                                 observes="cmd_ul"/>
+                  <toolbarbutton id="olButton"
+                                 class="formatting-button"
+                                 type="checkbox"
+                                 autoCheck="false"
+                                 observes="cmd_ol"/>
+                  <toolbarseparator class="toolbarseparator-standard"/>
+                  <toolbarbutton id="descLinkButton"
+                                 class="formatting-button"
+                                 tooltiptext="&event.description.link.label;"
+                                 disable-on-readonly="true"
+                                 oncommand="insertDescriptionHtmlLink();"/>
+                  <toolbarbutton id="descClearFormattingButton"
+                                 class="formatting-button"
+                                 tooltiptext="&event.description.clearformatting.label;"
+                                 disable-on-readonly="true"
+                                 observes="cmd_removeStyles"/>
+                </toolbar>
+                <editor id="item-description-html-editor"
+                        type="content"
+                        editortype="html"
+                        context="item-description-html-context"
+                        src="about:blank"
+                        flex="1"/>
+              </vbox>
+            </deck>
           </tabpanel>
           <tabpanel id="event-grid-tabpanel-attachements">
             <vbox flex="1">
