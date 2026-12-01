@@ -25,6 +25,10 @@
 <!ENTITY setDefaultButton.accesskey "D">
 <!ENTITY removeButton.label "Remove Account">
 <!ENTITY removeButton.accesskey "R">
+<!ENTITY moveUpButton.label "Move Up">
+<!ENTITY moveUpButton.accesskey "U">
+<!ENTITY moveDownButton.label "Move Down">
+<!ENTITY moveDownButton.accesskey "w">
 
 <!-- AccountManager.xul -->
 <!-- LOCALIZATION NOTE : this is part of an inline-style attribute on the account

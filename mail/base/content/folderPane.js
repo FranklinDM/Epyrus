@@ -173,6 +173,16 @@ var gFolderTreeView = {
 
     // Add this listener so that we can update the tree when things change
     MailServices.mailSession.AddFolderListener(this, Ci.nsIFolderListener.all);
+
+    this._accountsReorderedObserver = {
+      observe: (aSubject, aTopic) => {
+        if (aTopic == "mail-accounts-reordered") {
+          this._rebuild();
+        }
+      }
+    };
+    Services.obs.addObserver(this._accountsReorderedObserver,
+                             "mail-accounts-reordered", false);
   },
 
   /**
@@ -185,6 +195,11 @@ var gFolderTreeView = {
 
     // Remove our listener
     MailServices.mailSession.RemoveFolderListener(this);
+    if (this._accountsReorderedObserver) {
+      Services.obs.removeObserver(this._accountsReorderedObserver,
+                                  "mail-accounts-reordered");
+      this._accountsReorderedObserver = null;
+    }
 
     if (aJSONFile) {
       // Write out our json file...

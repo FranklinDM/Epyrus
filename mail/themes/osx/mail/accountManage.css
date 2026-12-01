@@ -77,3 +77,11 @@ description {
 #archiveTree > treechildren {
   background-color: #FFFFFF;
 }
+
+#accounttree treechildren::-moz-tree-row(drop-before) {
+  border-top: 2px solid -moz-DialogText;
+}
+
+#accounttree treechildren::-moz-tree-row(drop-after) {
+  border-bottom: 2px solid -moz-DialogText;
+}
