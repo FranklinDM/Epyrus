@@ -4,7 +4,6 @@
 
 
 Components.utils.import("resource://gre/modules/Preferences.jsm", this);
-Components.utils.import("resource://gre/modules/Promise.jsm", this);
 Components.utils.import("resource://gre/modules/PromiseUtils.jsm", this);
 Components.utils.import("resource://gre/modules/Services.jsm", this);
 Components.utils.import("resource://gre/modules/Task.jsm", this);
@@ -794,7 +793,7 @@ calGoogleCalendar.prototype = {
             }.bind(this));
         }
 
-        return PromiseAll([calendarPromise, eventsPromise, tasksPromise]).then(function() {
+        return Promise.all([calendarPromise, eventsPromise, tasksPromise]).then(function() {
             this.mOfflineStorage.endBatch();
             aListener.onResult({ status: Components.results.NS_OK }, null);
         }.bind(this), function(e) {

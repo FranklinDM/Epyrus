@@ -10,7 +10,6 @@ Components.utils.import("resource://gdata-provider/modules/gdataRequest.jsm");
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm", this);
 Components.utils.import("resource://gre/modules/Preferences.jsm", this);
 Components.utils.import("resource://gre/modules/Services.jsm", this);
-Components.utils.import("resource://gre/modules/Promise.jsm", this);
 Components.utils.import("resource://gre/modules/PromiseUtils.jsm", this);
 Components.utils.import("resource://gre/modules/Task.jsm", this);
 Components.utils.import("resource://gre/modules/Timer.jsm", this);
