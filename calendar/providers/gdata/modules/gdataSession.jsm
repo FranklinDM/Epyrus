@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 Components.utils.import("resource://gdata-provider/modules/shim/Loader.jsm").shimIt(this);
-Components.utils.import("resource://gdata-provider/modules/OAuth2.jsm");
+Components.utils.import("resource://gre/modules/OAuth2.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataLogging.jsm");
 Components.utils.import("resource://gdata-provider/modules/gdataRequest.jsm");
@@ -132,7 +132,15 @@ calGoogleSession.prototype = {
         let authTitle = getProviderString("requestWindowTitle", sessionId);
 
         // Set up a new OAuth2 instance for logging in.
-        this.oauth = new OAuth2(OAUTH_BASE_URI, OAUTH_SCOPE, OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET);
+        this.oauth = new OAuth2(OAUTH_SCOPE, {
+            authorizationEndpoint: OAUTH_BASE_URI + "oauth2/auth",
+            tokenEndpoint: OAUTH_BASE_URI + "oauth2/token",
+            clientId: OAUTH_CLIENT_ID,
+            clientSecret: OAUTH_CLIENT_SECRET,
+            redirectionEndpoint: "http://localhost",
+            usePKCE: true,
+            useExternalBrowser: true,
+        });
         this.oauth.extraAuthParams = [
           ["login_hint", sessionId],
           // Use application locale for login dialog
@@ -284,7 +292,7 @@ calGoogleSession.prototype = {
                     },
 
                     onPromptAuthAvailable: function() {
-                        self.oauth.connect(authSuccess, authFailed, true, false);
+                        self.oauth.connect(true, false).then(authSuccess, authFailed);
                     },
                     onPromptCanceled: authFailed
                 };

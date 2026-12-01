@@ -1590,7 +1590,7 @@ calDavCalendar.prototype = {
                 },
 
                 onPromptAuthAvailable: function() {
-                    self.oauth.connect(authSuccess, authFailed, true);
+                    self.oauth.connect(true, false).then(authSuccess, authFailed);
                 },
                 onPromptCanceled: authFailed
             };
@@ -1605,8 +1605,13 @@ calDavCalendar.prototype = {
                 let authTitle = cal.calGetString("commonDialogs", "EnterUserPasswordFor2",
                                                  [this.name], "global");
 
-                this.oauth = new OAuth2(OAUTH_BASE_URI, OAUTH_SCOPE,
-                                        OAUTH_CLIENT_ID, OAUTH_HASH);
+                this.oauth = new OAuth2(OAUTH_SCOPE, {
+                    authorizationEndpoint: OAUTH_BASE_URI + "oauth2/auth",
+                    tokenEndpoint: OAUTH_BASE_URI + "oauth2/token",
+                    clientId: OAUTH_CLIENT_ID,
+                    clientSecret: OAUTH_HASH,
+                    redirectionEndpoint: "http://localhost",
+                });
                 this.oauth.requestWindowTitle = authTitle;
                 this.oauth.requestWindowFeatures = "chrome,private,centerscreen,width=430,height=600";
 
