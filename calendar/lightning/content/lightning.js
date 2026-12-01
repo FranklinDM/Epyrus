@@ -113,6 +113,12 @@ pref("calendar.view.dayendhour", 17);
 pref("calendar.view.visiblehours", 9);
 pref("calendar.view.showTimeAndLocation", true);
 
+// behavior of overlapping events for day and week views
+// 0 = side by side (default)
+// 1 = stack short consecutive events
+// 2 = cascade overlapping events
+pref("calendar.view.eventOverlapMode", 0);
+
 // time indicator update interval in minutes (0 = no indicator)
 pref("calendar.view.timeIndicatorInterval", 15);
 

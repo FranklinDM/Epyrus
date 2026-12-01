@@ -66,6 +66,9 @@
             <preference id="calendar.view.showTimeAndLocation"
                         name="calendar.view.showTimeAndLocation"
                         type="bool"/>
+            <preference id="calendar.view.eventOverlapMode"
+                        name="calendar.view.eventOverlapMode"
+                        type="int"/>
             <preference id="calendar.weeks.inview"
                         name="calendar.weeks.inview"
                         type="int"/>
@@ -274,6 +277,19 @@
                       label="&pref.calendar.view.showtimeandlocation.label;"
                       accesskey="&pref.calendar.view.showtimeandlocation.accesskey;"
                       preference="calendar.view.showTimeAndLocation"/>
+            <hbox align="center">
+                <label value="&pref.calendar.view.overlapmode.label;"
+                       accesskey="&pref.calendar.view.overlapmode.accesskey;"
+                       control="eventOverlapMode"/>
+                <menulist id="eventOverlapMode"
+                          preference="calendar.view.eventOverlapMode">
+                    <menupopup>
+                        <menuitem label="&pref.calendar.view.overlapmode.classic;" value="0"/>
+                        <menuitem label="&pref.calendar.view.overlapmode.stack;" value="1"/>
+                        <menuitem label="&pref.calendar.view.overlapmode.cascade;" value="2"/>
+                    </menupopup>
+                </menulist>
+            </hbox>
         </groupbox>
 
         <groupbox id="viewsMultiweekGroupbox">

@@ -27,6 +27,11 @@
 <!ENTITY pref.calendar.view.visiblehoursend.label "hours at a time">
 <!ENTITY pref.calendar.view.showtimeandlocation.label "Show event time and location">
 <!ENTITY pref.calendar.view.showtimeandlocation.accesskey "t">
+<!ENTITY pref.calendar.view.overlapmode.label "Overlapping events:">
+<!ENTITY pref.calendar.view.overlapmode.accesskey "v">
+<!ENTITY pref.calendar.view.overlapmode.classic "Side by side">
+<!ENTITY pref.calendar.view.overlapmode.stack "Stack short consecutive events">
+<!ENTITY pref.calendar.view.overlapmode.cascade "Cascade overlapping events">
 
 <!ENTITY pref.numberofweeks.label "Number of weeks to show (including previous weeks):">
 <!ENTITY pref.numberofweeks.accesskey "e">

@@ -709,6 +709,7 @@
           stack.setAttribute("flex", "1");
           this.topbox.appendChild(stack);
 
+          let overlapMode = Preferences.get("calendar.view.eventOverlapMode", 1);
           let boxToEdit;
           let columnCount = 1;
           let spanTotal = 0;
@@ -717,11 +718,14 @@
               // The event-map (this.mEventMap) contains an array of layers.
               // For each layer we create a box below the stack just created above.
               // So each different layer lives in a box that's contained in the stack.
-              let xulColumn = createXULElement("box");
-              xulColumn.setAttribute("orient", otherorient);
-              xulColumn.setAttribute("flex", "1");
-              xulColumn.setAttribute("style", "min-width: 1px; min-height: 1px;");
-              stack.appendChild(xulColumn);
+              let xulColumn = null;
+              if (overlapMode != 2) {
+                  xulColumn = createXULElement("box");
+                  xulColumn.setAttribute("orient", otherorient);
+                  xulColumn.setAttribute("flex", "1");
+                  xulColumn.setAttribute("style", "min-width: 1px; min-height: 1px;");
+                  stack.appendChild(xulColumn);
+              }
 
               let numBlocksInserted = 0;
 
@@ -733,20 +737,89 @@
 
               // Each layer contains a list of the columns that
               // need to be created for a span.
+              let colIdx = 0;
               for (let column of layer) {
                   let innerColumn = createXULElement("box");
                   innerColumn.setAttribute("orient", orient);
 
-                  let colFlex = column.specialSpan ? columnCount * column.specialSpan : 1;
-                  innerColumn.setAttribute("flex", colFlex);
-                  spanTotal += colFlex;
+                  if (overlapMode == 2) {
+                      let cascadeLayer = createXULElement("box");
+                      cascadeLayer.setAttribute("orient", otherorient);
+                      cascadeLayer.setAttribute("flex", "1");
+                      cascadeLayer.setAttribute("mousethrough", "always");
+                      cascadeLayer.style.minWidth = "1px";
+                      cascadeLayer.style.minHeight = "1px";
 
-                  innerColumn.style.minWidth = "1px";
-                  innerColumn.style.minHeight = "1px";
-                  innerColumn.style.width = colFlex + "px";
-                  innerColumn.style.height = colFlex + "px";
+                      // Cascading overlap heuristic:
+                      // - Events starting at the same time (within 15 min) split width side-by-side.
+                      // - Events starting later during an ongoing event cascade on top with a small indent.
+                      let sameStartCols = 0;
+                      let sameStartRank = 0;
+                      let getStarts = aCol => aCol
+                          .filter(c => c.event && (c.event.startDate || c.event.entryDate))
+                          .map(c => (c.event.startDate || c.event.entryDate).nativeTime);
+                      let colStarts = getStarts(column);
+                      if (colStarts.length > 0 && layer.length > 1) {
+                          for (let i = 0; i < layer.length; i++) {
+                              let otherStarts = getStarts(layer[i]);
+                              let sharesStart = colStarts.some(t =>
+                                  otherStarts.some(ot => Math.abs(t - ot) <= 15 * 60 * 1000000)
+                              );
+                              if (sharesStart) {
+                                  if (i < colIdx) {
+                                      sameStartRank++;
+                                  }
+                                  sameStartCols++;
+                              }
+                          }
+                      }
 
-                  xulColumn.appendChild(innerColumn);
+                      if (sameStartCols > 1) {
+                          if (sameStartRank > 0) {
+                              let leftSpacer = createXULElement("spacer");
+                              leftSpacer.setAttribute("flex", sameStartRank);
+                              leftSpacer.setAttribute("mousethrough", "always");
+                              cascadeLayer.appendChild(leftSpacer);
+                          }
+                          innerColumn.setAttribute("flex", "1");
+                          innerColumn.style.minWidth = "1px";
+                          innerColumn.style.minHeight = "1px";
+                          cascadeLayer.appendChild(innerColumn);
+                          let rightFlex = sameStartCols - sameStartRank - 1;
+                          if (rightFlex > 0) {
+                              let rightSpacer = createXULElement("spacer");
+                              rightSpacer.setAttribute("flex", rightFlex);
+                              rightSpacer.setAttribute("mousethrough", "always");
+                              cascadeLayer.appendChild(rightSpacer);
+                          }
+                      } else {
+                          if (colIdx > 0) {
+                              let indent = Math.min(colIdx * 10, 50);
+                              if (orient == "vertical") {
+                                  cascadeLayer.style.paddingLeft = indent + "px";
+                              } else {
+                                  cascadeLayer.style.paddingTop = indent + "px";
+                              }
+                          }
+                          innerColumn.setAttribute("flex", "1");
+                          innerColumn.style.minWidth = "1px";
+                          innerColumn.style.minHeight = "1px";
+                          cascadeLayer.appendChild(innerColumn);
+                      }
+                      stack.appendChild(cascadeLayer);
+                  } else {
+                      let colFlex = column.specialSpan ? columnCount * column.specialSpan : 1;
+                      innerColumn.setAttribute("flex", colFlex);
+                      spanTotal += colFlex;
+
+                      innerColumn.style.minWidth = "1px";
+                      innerColumn.style.minHeight = "1px";
+                      innerColumn.style.width = colFlex + "px";
+                      innerColumn.style.height = colFlex + "px";
+
+                      xulColumn.appendChild(innerColumn);
+                  }
+                  colIdx++;
                   let duration;
                   for (let chunk of column) {
                       duration = chunk.duration;
@@ -830,7 +903,9 @@
                   lastColumn.style.width = (columnCount - spanTotal) + "px";
                   lastColumn.style.height = (columnCount - spanTotal) + "px";
 
-                  xulColumn.appendChild(lastColumn);
+                  if (xulColumn) {
+                      xulColumn.appendChild(lastColumn);
+                  }
               }
 
               if (boxToEdit) {
@@ -839,7 +914,7 @@
                   boxToEdit.startEditing();
               }
 
-              if (numBlocksInserted == 0) {
+              if (numBlocksInserted == 0 && xulColumn) {
                   // if we didn't insert any blocks, then
                   // forget about this column
                   xulColumn.remove();
@@ -876,6 +951,7 @@
                   return startComparison;
               }
           }
+          let overlapMode = Preferences.get("calendar.view.eventOverlapMode", 1);
           this.mEventInfos.forEach((aEventInfo) => {
               let item = aEventInfo.event.clone();
               let start = item.startDate || item.entryDate || item.dueDate;
@@ -885,7 +961,13 @@
               end = end.getInTimezone(this.mTimezone);
               let secEnd = start.clone();
               secEnd.addDuration(this.mMinDuration);
-              if (secEnd.nativeTime > end.nativeTime) {
+              if (overlapMode >= 1) {
+                  if (end.nativeTime <= start.nativeTime) {
+                      aEventInfo.layoutEnd = secEnd;
+                  } else {
+                      aEventInfo.layoutEnd = end;
+                  }
+              } else if (secEnd.nativeTime > end.nativeTime) {
                   aEventInfo.layoutEnd = secEnd;
               } else {
                   aEventInfo.layoutEnd = end;
@@ -2712,6 +2794,7 @@
                     break;
 
                 case "calendar.view.showTimeAndLocation":
+                case "calendar.view.eventOverlapMode":
                     this.refreshView();
                     break;
 
