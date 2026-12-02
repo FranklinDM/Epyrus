@@ -350,7 +350,7 @@ function ConvertArabicToRoman(num)
 {
   if (/^\d{1,4}$/.test(num))
   {
-    var digits = ("000" + num).substr(-4);
+    var digits = ("000" + num).slice(-4);
     return gThousandsArray[digits.charAt(0)] +
            gHundredsArray[digits.charAt(1)] +
            gTensArray[digits.charAt(2)] +

@@ -65,7 +65,7 @@ function getChromeWindowTypes() {
     let baseName, bnpos = {}, bnlen = {};
     let path = aWindow.location.pathname;
     urlParser.parseFilePath(path, path.length, {}, {}, bnpos, bnlen, {}, {});
-    baseName = path.substr(bnpos.value, bnlen.value);
+    baseName = path.slice(bnpos.value, bnpos.value + bnlen.value);
     return (aWindow.location.hostname == baseName);
   }
 

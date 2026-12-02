@@ -1116,7 +1116,7 @@ function getItemFilterParams(itemFilter) {
     //     if (itemFilter & calIWcapCalendar.ITEM_FILTER_REQUEST_WAITFORREPLY)
     //         compstate += ";REQUEST-WAITFORREPLY";
     if (compstate.length > 0) {
-        params += "&compstate=" + compstate.substr(1);
+        params += "&compstate=" + compstate.slice(1);
     }
     return params;
 }

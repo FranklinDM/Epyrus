@@ -900,7 +900,7 @@ var TagFacetingFilter = {
         let color = tag.color;
         // everybody always gets to be an qfb-tag-button.
         if (color)
-          button.setAttribute("class", "qfb-tag-button lc-" + color.substr(1));
+          button.setAttribute("class", "qfb-tag-button lc-" + color.slice(1));
         else
           button.setAttribute("class", "qfb-tag-button");
         tagbar.appendChild(button);

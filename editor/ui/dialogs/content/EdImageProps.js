@@ -266,7 +266,7 @@ function onAccept()
         var anchorNode = editor.createElementWithDefaults("a");
         if (anchorNode)
         {
-          anchorNode.name = href.substr(1);
+          anchorNode.name = href.slice(1);
           // Remember to use editor method so it is undoable!
           editor.insertNode(anchorNode, gHNodeArray[href], 0, false);
         }

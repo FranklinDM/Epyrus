@@ -347,7 +347,7 @@ calDNDBaseObserver.prototype = {
                 data = aData.toString();
                 var separator = data.indexOf("\n");
                 if (separator != -1)
-                    data = data.substr(0, separator);
+                    data = data.slice(0, separator);
                 return data;
             case "application/x-moz-file":
                 return aData.URL;

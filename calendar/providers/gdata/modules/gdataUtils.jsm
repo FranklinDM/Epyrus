@@ -458,9 +458,9 @@ function EventToJSON(aItem, aOfflineStorage, aIsImport) {
         let enumerator = aItem.propertyEnumerator;
         while (enumerator.hasMoreElements()) {
             let prop = enumerator.getNext().QueryInterface(Components.interfaces.nsIProperty);
-            if (prop.name.substr(0, 18) == "X-MOZ-SNOOZE-TIME-") {
+            if (prop.name.slice(0, 18) == "X-MOZ-SNOOZE-TIME-") {
                 // We have a snooze time for a recurring event, add it to our object
-                snoozeObj[prop.name.substr(18)] = prop.value;
+                snoozeObj[prop.name.slice(18)] = prop.value;
             }
         }
         if (Object.keys(snoozeObj).length > 0) {

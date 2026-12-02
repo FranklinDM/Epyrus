@@ -53,7 +53,7 @@ function ViewChange(aValue)
   if (isNaN(aValue))
   {
     // split off the tag key
-    var tagkey = aValue.substr(kViewTagMarker.length);
+    var tagkey = aValue.slice(kViewTagMarker.length);
     gFolderDisplay.view.setMailView(kViewItemTags, tagkey);
   }
   else
@@ -246,7 +246,7 @@ function RefreshTagsPopup(aMenupopup)
       menuitem.setAttribute("checked", true);
     let color = tagInfo.color;
     if (color)
-      menuitem.setAttribute("class", "lc-" + color.substr(1));
+      menuitem.setAttribute("class", "lc-" + color.slice(1));
     aMenupopup.appendChild(menuitem);
   }
 }

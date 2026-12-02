@@ -129,8 +129,8 @@ calGoogleCalendar.prototype = {
         this.mUri = aUri;
         if (aUri && aUri.schemeIs("googleapi")) {
             // new format:  googleapi://session-id/?calendar=calhash@group.calendar.google.com&tasks=taskhash
-            let [fullUser, path] = aUri.path.substr(2).split("/", 2);
-            let parameters = new Map(path.substr(1).split("&").filter(Boolean)
+            let [fullUser, path] = aUri.path.slice(2).split("/", 2);
+            let parameters = new Map(path.slice(1).split("&").filter(Boolean)
                              .map(function(x) { return x.split("=", 2).map(decodeURIComponent); }));
 
             if (parameters.size == 0) {

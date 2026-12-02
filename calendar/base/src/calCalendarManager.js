@@ -717,7 +717,7 @@ calCalendarManager.prototype = {
         let value = Preferences.get(branch, null);
 
         if (typeof value == "string" && value.startsWith("bignum:")) {
-            let converted = Number(value.substr(7));
+            let converted = Number(value.slice(7));
             if (!isNaN(converted)) {
                 value = converted;
             }
@@ -1092,18 +1092,18 @@ function appendToRealm(authHeader, appendStr) {
     let isEscaped = false;
     let idx = authHeader.search(/realm="(.*?)(\\*)"/);
     if (idx > -1) {
-        let remain = authHeader.substr(idx + 7); idx += 7;
+        let remain = authHeader.slice(idx + 7); idx += 7;
         while (remain.length && !isEscaped) {
             let match = remain.match(/(.*?)(\\*)"/);
             idx += match[0].length;
 
             isEscaped = ((match[2].length % 2) == 0);
             if (!isEscaped) {
-                remain = remain.substr(match[0].length);
+                remain = remain.slice(match[0].length);
             }
         }
-        return authHeader.substr(0, idx - 1) + " " +
-                appendStr + authHeader.substr(idx - 1);
+        return authHeader.slice(0, idx - 1) + " " +
+                appendStr + authHeader.slice(idx - 1);
     } else {
         return authHeader;
     }

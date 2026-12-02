@@ -96,7 +96,7 @@ function getSql(tblName, tblData, alternateName) {
     tblData = tblData || getSqlTable();
     let altName = alternateName || tblName;
     let sql;
-    if (tblName.substr(0, 4) == "idx_") {
+    if (tblName.slice(0, 4) == "idx_") {
         // If this is an index, we need construct the SQL differently
         let idxTbl = tblData[tblName].shift();
         let idxOn = idxTbl + "(" + tblData[tblName].join(",") + ")";

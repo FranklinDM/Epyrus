@@ -32,8 +32,8 @@ function recurrenceRule2String(recurrenceInfo, startDate, endDate, allDay) {
     function nounClass(aDayString, aRuleString) {
         // Select noun class (grammatical gender) for rule string
         let nounClassStr = getRString(aDayString + "Nounclass");
-        return aRuleString + nounClassStr.substr(0, 1).toUpperCase() +
-               nounClassStr.substr(1);
+        return aRuleString + nounClassStr.slice(0, 1).toUpperCase() +
+               nounClassStr.slice(1);
     }
     function pluralWeekday(aDayString) {
         let plural = getRString("pluralForWeekdays") == "true";

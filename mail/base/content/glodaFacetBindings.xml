@@ -83,7 +83,7 @@
               "glodaFacetView.constraints.query.tagged.label");
             let tag = constraint[2];
             let tagNode = document.createElement("span");
-            let colorClass = "blc-" + MailServices.tags.getColorForKey(tag.key).substr(1);
+            let colorClass = "blc-" + MailServices.tags.getColorForKey(tag.key).slice(1);
             tagNode.setAttribute("class", "message-tag tag " + colorClass);
             tagNode.textContent = tag.tag;
             spanify(tagLabel, "explanation-query-tagged");
@@ -1613,7 +1613,7 @@
         if ("tags" in message && message.tags.length) {
           for (let tag of message.tags) {
             let tagNode = document.createElement("span");
-            let colorClass = "blc-" + MailServices.tags.getColorForKey(tag.key).substr(1);
+            let colorClass = "blc-" + MailServices.tags.getColorForKey(tag.key).slice(1);
             tagNode.setAttribute("class", "message-tag tag " + colorClass);
             tagNode.textContent = tag.tag;
             tagsNode.appendChild(tagNode);

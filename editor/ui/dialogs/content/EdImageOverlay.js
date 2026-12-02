@@ -129,7 +129,7 @@ function InitImage()
   if (bv.includes("px"))
   {
     // Strip out the px
-    bv = bv.substr(0, bv.indexOf("px"));
+    bv = bv.slice(0, bv.indexOf("px"));
   }
   else if (bv == "thin")
   {
@@ -202,7 +202,7 @@ function GetImageMap()
   if (usemap)
   {
     gCanRemoveImageMap = true;
-    let mapname = usemap.substr(1);
+    let mapname = usemap.slice(1);
     try {
       return GetCurrentEditor().document.querySelector('[name="' + mapname + '"]');
     } catch (e) {}

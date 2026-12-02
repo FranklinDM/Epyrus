@@ -24,7 +24,7 @@ Sanitizer.prototype = {
 
   getNameFromPreference: function (aPreferenceName)
   {
-    return aPreferenceName.substr(this.prefDomain.length);
+    return aPreferenceName.slice(this.prefDomain.length);
   },
 
   /**

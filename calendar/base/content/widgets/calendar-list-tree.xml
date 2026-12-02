@@ -653,7 +653,7 @@
           properties.push("id-" + calendar.id);
 
           // Get the calendar color
-          let color = (calendar.getProperty("color") || "").substr(1);
+          let color = (calendar.getProperty("color") || "").slice(1);
 
           // Set up the calendar color (background)
           properties.push("color-" + (color || "default"));

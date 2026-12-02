@@ -264,7 +264,7 @@ function InitPixelOrPercentMenulist(elementForAtt, elementInDoc, attribute, menu
     if (size.includes("%"))
     {
       // Strip out the %
-      size = size.substr(0, size.indexOf("%"));
+      size = size.slice(0, size.indexOf("%"));
       if (percentItem)
         menulist.selectedItem = percentItem;
     }
@@ -272,7 +272,7 @@ function InitPixelOrPercentMenulist(elementForAtt, elementInDoc, attribute, menu
     {
       if (size.includes("px"))
         // Strip out the px
-        size = size.substr(0, size.indexOf("px"));
+        size = size.slice(0, size.indexOf("px"));
       menulist.selectedItem = pixelItem;
     }
   }

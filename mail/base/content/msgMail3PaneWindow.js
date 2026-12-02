@@ -1410,7 +1410,7 @@ function ThreadPaneOnDragStart(aEvent) {
       uniqueFileName = noSubjectString;
     } else {
       uniqueFileName = (subject.length <= maxUncutNameLength) ?
-        subject : subject.substr(0, maxCutNameLength) + longSubjectTruncator;
+        subject : subject.slice(0, maxCutNameLength) + longSubjectTruncator;
     }
     let msgFileName = validateFileName(uniqueFileName);
     let msgFileNameLowerCase = msgFileName.toLocaleLowerCase();

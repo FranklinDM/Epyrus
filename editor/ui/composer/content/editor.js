@@ -87,7 +87,7 @@ function ShowHideToolbarButtons()
   let array = Services.prefs.getChildList(kEditorToolbarPrefs);
   for (let i in array) {
     let prefName = array[i];
-    let id = prefName.substr(kEditorToolbarPrefs.length);
+    let id = prefName.slice(kEditorToolbarPrefs.length);
     let button = document.getElementById(id + "Button") ||
                  document.getElementById(id + "-button");
     if (button)
@@ -155,7 +155,7 @@ nsPrefListener.prototype =
     }
     else if (prefName.startsWith(kEditorToolbarPrefs))
     {
-      let id = prefName.substr(kEditorToolbarPrefs.length) + "Button";
+      let id = prefName.slice(kEditorToolbarPrefs.length) + "Button";
       let button = document.getElementById(id);
       if (button) {
         button.hidden = !Services.prefs.getBoolPref(prefName);

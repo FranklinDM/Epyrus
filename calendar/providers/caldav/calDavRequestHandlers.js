@@ -106,7 +106,7 @@ etagsHandler.prototype = {
         try {
             for (let path in this.calendar.mHrefIndex) {
                 if (path in this.itemsReported ||
-                    path.substr(0, this.baseUri.length) == this.baseUri) {
+                    path.slice(0, this.baseUri.length) == this.baseUri) {
                     // If the item is also on the server, check the next.
                     continue;
                 }
@@ -229,7 +229,7 @@ etagsHandler.prototype = {
                     !resp.isCollection) {
                     resp.href = this.calendar.ensureDecodedPath(resp.href);
 
-                    if (resp.getcontenttype.substr(0, 14) == "message/rfc822") {
+                    if (resp.getcontenttype.slice(0, 14) == "message/rfc822") {
                         // workaround for a Scalix bug which causes incorrect
                         // contenttype to be returned.
                         resp.getcontenttype = "text/calendar";
@@ -240,7 +240,7 @@ etagsHandler.prototype = {
                     }
 
                     // Only handle calendar items
-                    if (resp.getcontenttype.substr(0, 13) == "text/calendar") {
+                    if (resp.getcontenttype.slice(0, 13) == "text/calendar") {
                         if (resp.href && resp.href.length) {
                             this.itemsReported[resp.href] = resp.getetag;
 
@@ -563,7 +563,7 @@ webDavSyncHandler.prototype = {
                     }
                 // Only handle Created or Updated calendar items
                 } else if (resp.getcontenttype &&
-                           resp.getcontenttype.substr(0, 13) == "text/calendar" &&
+                           resp.getcontenttype.slice(0, 13) == "text/calendar" &&
                            resp.getetag && resp.getetag.length &&
                            resp.href && resp.href.length &&
                            (!resp.status ||                 // Draft 3 does not require

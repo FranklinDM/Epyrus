@@ -358,7 +358,7 @@ MultiMessageSummary.prototype = {
       let tagNode = document.createElement("span");
       // See tagColors.css.
       let color = MailServices.tags.getColorForKey(tag.key);
-      let colorClass = "blc-" + color.substr(1);
+      let colorClass = "blc-" + color.slice(1);
 
       tagNode.classList.add("tag", colorClass);
       tagNode.dataset.tag = tag.tag;

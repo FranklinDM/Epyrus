@@ -323,7 +323,7 @@ calDavCalendar.prototype = {
                 if (itemDataArray.length == 3) {
                     this.mHrefIndex[resourcePath] = itemId;
                     let locationPath = resourcePath
-                        .substr(this.mLocationPath.length);
+                        .slice(this.mLocationPath.length);
                     let item = {
                         etag: etag,
                         isNew: false,
@@ -2475,13 +2475,13 @@ calDavCalendar.prototype = {
                 }
 
                 let status = caldavXPathFirst(fbResult, "/C:schedule-response/C:response/C:request-status/text()");
-                if (!status || status.substr(0, 1) != "2") {
+                if (!status || status.slice(0, 1) != "2") {
                     cal.LOG("CalDAV: Got status " + status + " in response to " +
                             "freebusy query for " + self.name);
                     aListener.onResult(null, null);
                     return;
                 }
-                if (status.substr(0, 3) != "2.0") {
+                if (status.slice(0, 3) != "2.0") {
                     cal.LOG("CalDAV: Got status " + status + " in response to " +
                             "freebusy query for" + self.name);
                 }
@@ -2796,7 +2796,7 @@ calDavCalendar.prototype = {
                         for (let response of responses) {
                             let recip = caldavXPathFirst(response, "C:recipient/D:href/text()");
                             let reqstatus = caldavXPathFirst(response, "C:request-status/text()");
-                            if (reqstatus.substr(0, 1) != "2") {
+                            if (reqstatus.slice(0, 1) != "2") {
                                 if (self.verboseLogging()) {
                                     cal.LOG("CalDAV: Failed scheduling delivery to " + recip);
                                 }

@@ -331,10 +331,10 @@ ICAL.helpers = {
     var line = aLine || "";
 
     while (line.length) {
-      result += ICAL.newLineChar + " " + line.substr(0, ICAL.foldLength);
-      line = line.substr(ICAL.foldLength);
+      result += ICAL.newLineChar + " " + line.slice(0, ICAL.foldLength);
+      line = line.slice(ICAL.foldLength);
     }
-    return result.substr(ICAL.newLineChar.length + 1);
+    return result.slice(ICAL.newLineChar.length + 1);
   },
 
   /**
@@ -574,14 +574,14 @@ ICAL.design = (function() {
         if (aValue.length < 7) {
           // no seconds
           // -0500
-          return aValue.substr(0, 3) +
-                 aValue.substr(4, 2);
+          return aValue.slice(0, 3) +
+                 aValue.slice(4, 6);
         } else {
           // seconds
           // -050000
-          return aValue.substr(0, 3) +
-                 aValue.substr(4, 2) +
-                 aValue.substr(7, 2);
+          return aValue.slice(0, 3) +
+                 aValue.slice(4, 6) +
+                 aValue.slice(7, 9);
         }
       },
 
@@ -589,14 +589,14 @@ ICAL.design = (function() {
         if (aValue.length < 6) {
           // no seconds
           // -05:00
-          return aValue.substr(0, 3) + ':' +
-                 aValue.substr(3, 2);
+          return aValue.slice(0, 3) + ':' +
+                 aValue.slice(3, 5);
         } else {
           // seconds
           // -05:00:00
-          return aValue.substr(0, 3) + ':' +
-                 aValue.substr(3, 2) + ':' +
-                 aValue.substr(5, 2);
+          return aValue.slice(0, 3) + ':' +
+                 aValue.slice(3, 5) + ':' +
+                 aValue.slice(5, 7);
         }
       },
 
@@ -735,9 +735,9 @@ ICAL.design = (function() {
       fromICAL: function(aValue) {
         // from: 20120901
         // to: 2012-09-01
-        return aValue.substr(0, 4) + '-' +
-               aValue.substr(4, 2) + '-' +
-               aValue.substr(6, 2);
+        return aValue.slice(0, 4) + '-' +
+               aValue.slice(4, 6) + '-' +
+               aValue.slice(6, 8);
       },
 
       toICAL: function(aValue) {
@@ -749,21 +749,21 @@ ICAL.design = (function() {
           return aValue;
         }
 
-        return aValue.substr(0, 4) +
-               aValue.substr(5, 2) +
-               aValue.substr(8, 2);
+        return aValue.slice(0, 4) +
+               aValue.slice(5, 7) +
+               aValue.slice(8, 10);
       }
     },
     "date-time": {
       fromICAL: function(aValue) {
         // from: 20120901T130000
         // to: 2012-09-01T13:00:00
-        var result = aValue.substr(0, 4) + '-' +
-                     aValue.substr(4, 2) + '-' +
-                     aValue.substr(6, 2) + 'T' +
-                     aValue.substr(9, 2) + ':' +
-                     aValue.substr(11, 2) + ':' +
-                     aValue.substr(13, 2);
+        var result = aValue.slice(0, 4) + '-' +
+                     aValue.slice(4, 6) + '-' +
+                     aValue.slice(6, 8) + 'T' +
+                     aValue.slice(9, 11) + ':' +
+                     aValue.slice(11, 13) + ':' +
+                     aValue.slice(13, 15);
 
         if (aValue[15] && aValue[15] === 'Z') {
           result += 'Z';
@@ -781,14 +781,14 @@ ICAL.design = (function() {
           return aValue;
         }
 
-        var result = aValue.substr(0, 4) +
-                     aValue.substr(5, 2) +
+        var result = aValue.slice(0, 4) +
+                     aValue.slice(5, 7) +
                      // grab the (DDTHH) segment
-                     aValue.substr(8, 5) +
+                     aValue.slice(8, 13) +
                      // MM
-                     aValue.substr(14, 2) +
+                     aValue.slice(14, 16) +
                      // SS
-                     aValue.substr(17, 2);
+                     aValue.slice(17, 19);
 
         if (aValue[19] && aValue[19] === 'Z') {
           result += 'Z';
@@ -872,7 +872,7 @@ ICAL.design = (function() {
           }
           str += k.toUpperCase() + "=" + val + ";";
         }
-        return str.substr(0, str.length - 1);
+        return str.slice(0, str.length - 1);
       },
 
       decorate: function decorate(aValue) {
@@ -894,9 +894,9 @@ ICAL.design = (function() {
         }
 
         // HH::MM::SSZ?
-        var result = aValue.substr(0, 2) + ':' +
-                     aValue.substr(2, 2) + ':' +
-                     aValue.substr(4, 2);
+        var result = aValue.slice(0, 2) + ':' +
+                     aValue.slice(2, 4) + ':' +
+                     aValue.slice(4, 6);
 
         if (aValue[6] === 'Z') {
           result += 'Z';
@@ -913,9 +913,9 @@ ICAL.design = (function() {
           return aValue;
         }
 
-        var result = aValue.substr(0, 2) +
-                     aValue.substr(3, 2) +
-                     aValue.substr(6, 2);
+        var result = aValue.slice(0, 2) +
+                     aValue.slice(3, 5) +
+                     aValue.slice(6, 8);
 
         if (aValue[8] === 'Z') {
           result += 'Z';
@@ -1003,7 +1003,7 @@ ICAL.design = (function() {
         if (aValue.length == 8) {
           return icalValues.date.fromICAL(aValue);
         } else if (aValue[0] == '-' && aValue.length == 6) {
-          return aValue.substr(0, 4) + '-' + aValue.substr(4);
+          return aValue.slice(0, 4) + '-' + aValue.slice(4);
         } else {
           return aValue;
         }
@@ -1012,7 +1012,7 @@ ICAL.design = (function() {
         if (aValue.length == 10) {
           return icalValues.date.toICAL(aValue);
         } else if (aValue[0] == '-' && aValue.length == 7) {
-          return aValue.substr(0, 4) + aValue.substr(5);
+          return aValue.slice(0, 4) + aValue.slice(5);
         } else {
           return aValue;
         }
@@ -1033,17 +1033,17 @@ ICAL.design = (function() {
         //console.log("SPLIT: ",splitzone);
 
         if (value.length == 6) {
-          value = value.substr(0, 2) + ':' +
-                  value.substr(2, 2) + ':' +
-                  value.substr(4, 2);
+          value = value.slice(0, 2) + ':' +
+                  value.slice(2, 4) + ':' +
+                  value.slice(4, 6);
         } else if (value.length == 4 && value[0] != '-') {
-          value = value.substr(0, 2) + ':' + value.substr(2, 2);
+          value = value.slice(0, 2) + ':' + value.slice(2, 4);
         } else if (value.length == 5) {
-          value = value.substr(0, 3) + ':' + value.substr(3, 2);
+          value = value.slice(0, 3) + ':' + value.slice(3, 5);
         }
 
         if (zone.length == 5 && (zone[0] == '-' || zone[0] == '+')) {
-          zone = zone.substr(0, 3) + ':' + zone.substr(3);
+          zone = zone.slice(0, 3) + ':' + zone.slice(3);
         }
 
         return value + zone;
@@ -1054,17 +1054,17 @@ ICAL.design = (function() {
         var zone = splitzone[0], value = splitzone[1];
 
         if (value.length == 8) {
-          value = value.substr(0, 2) +
-                  value.substr(3, 2) +
-                  value.substr(6, 2);
+          value = value.slice(0, 2) +
+                  value.slice(3, 5) +
+                  value.slice(6, 8);
         } else if (value.length == 5 && value[0] != '-') {
-          value = value.substr(0, 2) + value.substr(3, 2);
+          value = value.slice(0, 2) + value.slice(3, 5);
         } else if (value.length == 6) {
-          value = value.substr(0, 3) + value.substr(4, 2);
+          value = value.slice(0, 3) + value.slice(4, 6);
         }
 
         if (zone.length == 6 && (zone[0] == '-' || zone[0] == '+')) {
-          zone = zone.substr(0, 3) + zone.substr(4);
+          zone = zone.slice(0, 3) + zone.slice(4);
         }
 
         return value + zone;
@@ -1078,10 +1078,10 @@ ICAL.design = (function() {
 
         if (aValue[lastChar] == 'Z') {
           zone = aValue[lastChar];
-          value = aValue.substr(0, lastChar);
+          value = aValue.slice(0, lastChar);
         } else if (aValue.length > 6 && (sign == '-' || sign == '+')) {
-          zone = aValue.substr(signChar);
-          value = aValue.substr(0, signChar);
+          zone = aValue.slice(signChar);
+          value = aValue.slice(0, signChar);
         } else {
           zone = "";
           value = aValue;
@@ -1200,11 +1200,11 @@ ICAL.design = (function() {
     vcard: icalValues.text,
     "utc-offset": {
       toICAL: function(aValue) {
-        return aValue.substr(0, 7);
+        return aValue.slice(0, 7);
       },
 
       fromICAL: function(aValue) {
-        return aValue.substr(0, 7);
+        return aValue.slice(0, 7);
       },
 
       decorate: function(aValue) {
@@ -2045,7 +2045,7 @@ ICAL.parse = (function() {
     while ((pos !== false) &&
            (pos = helpers.unescapedIndexOf(line, delim, pos + 1)) !== -1) {
 
-      name = line.substr(lastParam + 1, pos - lastParam - 1);
+      name = line.slice(lastParam + 1, pos);
       if (name.length == 0) {
         throw new ParserError("Empty parameter name in '" + line + "'");
       }
@@ -2083,7 +2083,7 @@ ICAL.parse = (function() {
             'invalid line (no matching double quote) "' + line + '"'
           );
         }
-        value = line.substr(valuePos, pos - valuePos);
+        value = line.slice(valuePos, pos);
         lastParam = helpers.unescapedIndexOf(line, PARAM_DELIMITER, pos);
         if (lastParam === -1) {
           pos = false;
@@ -2111,7 +2111,7 @@ ICAL.parse = (function() {
           pos = nextPos;
         }
 
-        value = line.substr(valuePos, nextPos - valuePos);
+        value = line.slice(valuePos, nextPos);
       }
 
       value = parser._rfc6868Escape(value);
@@ -2165,7 +2165,7 @@ ICAL.parse = (function() {
 
     // split each piece
     while ((pos = helpers.unescapedIndexOf(buffer, delim, lastPos)) !== -1) {
-      value = buffer.substr(lastPos, pos - lastPos);
+      value = buffer.slice(lastPos, pos);
       if (innerMulti) {
         value = parser._parseMultiValue(value, innerMulti, type, [], null, designSet, structuredValue);
       } else {
@@ -2176,7 +2176,7 @@ ICAL.parse = (function() {
     }
 
     // on the last piece take the rest of string
-    value = buffer.substr(lastPos);
+    value = buffer.slice(lastPos);
     if (innerMulti) {
       value = parser._parseMultiValue(value, innerMulti, type, [], null, designSet, structuredValue);
     } else {
@@ -2223,17 +2223,17 @@ ICAL.parse = (function() {
 
       if (firstChar === ' ' || firstChar === '\t') {
         // add to line
-        line += buffer.substr(
+        line += buffer.slice(
           lastPos + 1,
-          pos - lastPos - (newlineOffset + 1)
+          pos - newlineOffset
         );
       } else {
         if (line)
           callback(null, line);
         // push line
-        line = buffer.substr(
+        line = buffer.slice(
           lastPos,
-          pos - lastPos - newlineOffset
+          pos - newlineOffset
         );
       }
 
@@ -3354,8 +3354,8 @@ ICAL.UtcOffset = (function() {
     var options = {};
     //TODO: support seconds per rfc5545 ?
     options.factor = (aString[0] === '+') ? 1 : -1;
-    options.hours = ICAL.helpers.strictParseInt(aString.substr(1, 2));
-    options.minutes = ICAL.helpers.strictParseInt(aString.substr(4, 2));
+    options.hours = ICAL.helpers.strictParseInt(aString.slice(1, 3));
+    options.minutes = ICAL.helpers.strictParseInt(aString.slice(4, 6));
 
     return new ICAL.UtcOffset(options);
   };
@@ -4105,8 +4105,8 @@ ICAL.Binary = (function() {
 
     while ((pos = aStr.search(DURATION_LETTERS)) !== -1) {
       var type = aStr[pos];
-      var numeric = aStr.substr(0, pos);
-      aStr = aStr.substr(pos + 1);
+      var numeric = aStr.slice(0, pos);
+      aStr = aStr.slice(pos + 1);
 
       chunks += parseDurationChunk(type, numeric, dict);
     }
@@ -5833,9 +5833,9 @@ ICAL.TimezoneService = (function() {
    */
   ICAL.Time.fromStringv2 = function fromString(str) {
     return new ICAL.Time({
-      year: parseInt(str.substr(0, 4), 10),
-      month: parseInt(str.substr(5, 2), 10),
-      day: parseInt(str.substr(8, 2), 10),
+      year: parseInt(str.slice(0, 4), 10),
+      month: parseInt(str.slice(5, 7), 10),
+      day: parseInt(str.slice(8, 10), 10),
       isDate: true
     });
   };
@@ -5854,9 +5854,9 @@ ICAL.TimezoneService = (function() {
     // YYYY-MM-DD
     // 2012-10-10
     return new ICAL.Time({
-      year: ICAL.helpers.strictParseInt(aValue.substr(0, 4)),
-      month: ICAL.helpers.strictParseInt(aValue.substr(5, 2)),
-      day: ICAL.helpers.strictParseInt(aValue.substr(8, 2)),
+      year: ICAL.helpers.strictParseInt(aValue.slice(0, 4)),
+      month: ICAL.helpers.strictParseInt(aValue.slice(5, 7)),
+      day: ICAL.helpers.strictParseInt(aValue.slice(8, 10)),
       isDate: true
     });
   };
@@ -5887,12 +5887,12 @@ ICAL.TimezoneService = (function() {
 
     // 2012-10-10T10:10:10(Z)?
     var time = new ICAL.Time({
-      year: ICAL.helpers.strictParseInt(aValue.substr(0, 4)),
-      month: ICAL.helpers.strictParseInt(aValue.substr(5, 2)),
-      day: ICAL.helpers.strictParseInt(aValue.substr(8, 2)),
-      hour: ICAL.helpers.strictParseInt(aValue.substr(11, 2)),
-      minute: ICAL.helpers.strictParseInt(aValue.substr(14, 2)),
-      second: ICAL.helpers.strictParseInt(aValue.substr(17, 2)),
+      year: ICAL.helpers.strictParseInt(aValue.slice(0, 4)),
+      month: ICAL.helpers.strictParseInt(aValue.slice(5, 7)),
+      day: ICAL.helpers.strictParseInt(aValue.slice(8, 10)),
+      hour: ICAL.helpers.strictParseInt(aValue.slice(11, 13)),
+      minute: ICAL.helpers.strictParseInt(aValue.slice(14, 16)),
+      second: ICAL.helpers.strictParseInt(aValue.slice(17, 19)),
       timezone: zone
     });
 
@@ -6221,7 +6221,7 @@ ICAL.TimezoneService = (function() {
    */
   ICAL.VCardTime.fromDateAndOrTimeString = function(aValue, aIcalType) {
     function part(v, s, e) {
-      return v ? ICAL.helpers.strictParseInt(v.substr(s, e)) : null;
+      return v ? ICAL.helpers.strictParseInt(v.slice(s, s + e)) : null;
     }
     var parts = aValue.split('T');
     var dt = parts[0], tmz = parts[1];
@@ -6612,7 +6612,7 @@ ICAL.TimezoneService = (function() {
     var result = value;
 
     if (value[0] === '+') {
-      result = value.substr(1);
+      result = value.slice(1);
     }
 
     result = ICAL.helpers.strictParseInt(result);

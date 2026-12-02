@@ -574,7 +574,7 @@ function CleanUpWebPage(webPage)
   {
     // check for missing / on http://
     if (webPage.startsWith("http:/"))
-      return("http://" + webPage.substr(6));
+      return("http://" + webPage.slice(6));
     else
       return("http://" + webPage);
   }

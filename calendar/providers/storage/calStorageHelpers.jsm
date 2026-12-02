@@ -88,11 +88,11 @@ function textToDate(text) {
     let timezone = "UTC";
 
     if (text[0] == "Z") {
-        let strs = text.substr(2).split(":");
+        let strs = text.slice(2).split(":");
         textval = parseInt(strs[0], 10);
         timezone = strs[1].replace(/%:/g, ":").replace(/%%/g, "%");
     } else {
-        textval = parseInt(text.substr(2), 10);
+        textval = parseInt(text.slice(2), 10);
     }
 
     let date;

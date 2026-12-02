@@ -1006,7 +1006,7 @@ function stripUserData(item_) {
     while (propEnum.hasMoreElements()) {
         let prop = propEnum.getNext().QueryInterface(Components.interfaces.nsIProperty);
         let pname = prop.name;
-        if (pname.substr(0, "X-MOZ-".length) == "X-MOZ-") {
+        if (pname.slice(0, "X-MOZ-".length) == "X-MOZ-") {
             item.deleteProperty(prop.name);
         }
     }

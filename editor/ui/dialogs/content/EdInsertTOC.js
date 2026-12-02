@@ -78,8 +78,7 @@ function Startup()
       if (nodeList.item(i).nodeType == Node.COMMENT_NODE &&
           nodeList.item(i).data.startsWith(kMozToc)) {
         // yep, there is already a definition here; parse it !
-        headers = nodeList.item(i).data.substr(kMozTocLength + 1,
-                                    nodeList.item(i).length - kMozTocLength - 1);
+        headers = nodeList.item(i).data.slice(kMozTocLength + 1);
         break;
       }
     }
@@ -97,8 +96,8 @@ function Startup()
       if (sep != -1) {
         // the tag variable contains in fact "tag.className", let's parse
         // the class and get the real tag name
-        var tmp   = tag.substr(0, sep);
-        className = tag.substr(sep + 1, tag.length - sep - 1);
+        var tmp   = tag.slice(0, sep);
+        className = tag.slice(sep + 1);
         tag = tmp;
       }
 

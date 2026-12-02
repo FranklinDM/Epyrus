@@ -682,7 +682,7 @@ nsContextMenu.prototype = {
     if (qmark > kMailToLength) {
       addresses = url.substring(kMailToLength, qmark);
     } else {
-      addresses = url.substr(kMailToLength);
+      addresses = url.slice(kMailToLength);
     }
 
     // Let's try to unescape it using a character set.

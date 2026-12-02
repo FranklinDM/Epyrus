@@ -60,7 +60,7 @@ function replaceDataURIs(input)
       // Normally we insert the ellipsis after five characters but if it's not unique
       // we include more data.
       do {
-        key = dataPart.substr(0, l) + "…" + dataPart.substr(dataPart.length - 10);
+        key = dataPart.slice(0, l) + "…" + dataPart.slice(dataPart.length - 10);
         l++;
       } while (gFullDataStrings.has(key) && l < dataPart.length - 10);
       gFullDataStrings.set(key, dataPart);
@@ -96,8 +96,8 @@ function onCopyOrCut(event)
   event.clipboardData.setData("text/plain", clipboard);
   if (event.type == "cut") {
     // We have to cut the selection manually.
-    gDialog.srcInput.value = gDialog.srcInput.value.substr(0, startPos) +
-                             gDialog.srcInput.value.substr(endPos);
+    gDialog.srcInput.value = gDialog.srcInput.value.slice(0, startPos) +
+                             gDialog.srcInput.value.slice(endPos);
   }
   event.preventDefault();
 }
@@ -112,9 +112,9 @@ function onPaste(event)
 
   // We do out own paste by replacing the selection with the pre-processed
   // clipboard data.
-  gDialog.srcInput.value = gDialog.srcInput.value.substr(0, startPos) +
+  gDialog.srcInput.value = gDialog.srcInput.value.slice(0, startPos) +
                            replaceDataURIs(clipboard) +
-                           gDialog.srcInput.value.substr(endPos);
+                           gDialog.srcInput.value.slice(endPos);
   event.preventDefault();
 }
 

@@ -244,7 +244,7 @@ calStorageCalendar.prototype = {
                         if (this.mDB.tableExists("cal_events")) { // check again (with lock)
                             // take over data and drop from storage.sdb tables:
                             for (let table in getSqlTable(DB_SCHEMA_VERSION)) {
-                                if (table.substr(0, 4) != "idx_") {
+                                if (table.slice(0, 4) != "idx_") {
                                     this.mDB.executeSimpleSQL("CREATE TABLE local_sqlite." + table +
                                                               " AS SELECT * FROM " + table +
                                                               "; DROP TABLE IF EXISTS " + table);
@@ -336,7 +336,7 @@ calStorageCalendar.prototype = {
                         this.mDB.rollbackTransaction();
                     } else {
                         cal.LOG("[calStorageCalendar] Migrating numeric cal_id to uuid");
-                        id = parseInt(path.substr(pos + 4), 10);
+                        id = parseInt(path.slice(pos + 4), 10);
                         migrateTables(this.mDB, this.id, id);
 
                         // Now remove the id from the uri to make sure we don't do this

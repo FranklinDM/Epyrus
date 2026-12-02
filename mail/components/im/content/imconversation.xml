@@ -1020,8 +1020,8 @@
 
          var cursorPosition = editor.selectionStart + length;
 
-         editor.value = editor.value.substr(0, editor.selectionStart) + aString +
-                        editor.value.substr(editor.selectionEnd);
+         editor.value = editor.value.slice(0, editor.selectionStart) + aString +
+                        editor.value.slice(editor.selectionEnd);
          editor.selectionStart = editor.selectionEnd = cursorPosition;
          this.inputValueChanged();
        ]]>

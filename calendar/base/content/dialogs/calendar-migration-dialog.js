@@ -409,7 +409,7 @@ var gDataMigrator = {
         if (diverge == -1) {
             return [];
         }
-        icalSpec = icalSpec.substr(0, diverge);
+        icalSpec = icalSpec.slice(0, diverge);
         var icalFile = Components.classes["@mozilla.org/file/local;1"]
                    .createInstance(Components.interfaces.nsILocalFile);
         icalFile.initWithPath(icalSpec);

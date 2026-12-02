@@ -632,7 +632,7 @@ function getEmail (url)
   if ( qmark > mailtolength )
       addresses = url.substring( mailtolength, qmark );
   else
-     addresses = url.substr( mailtolength );
+     addresses = url.slice( mailtolength );
   // Let's try to unescape it using a character set
   try {
     var characterSet = gContextMenu.target.ownerDocument.characterSet;

@@ -998,8 +998,8 @@ calWcapSession.prototype = {
                                 }
                                 let str = node.textContent;
                                 let slash = str.indexOf("/");
-                                let start = getDatetimeFromIcalString(str.substr(0, slash));
-                                let end = getDatetimeFromIcalString(str.substr(slash + 1));
+                                let start = getDatetimeFromIcalString(str.slice(0, slash));
+                                let end = getDatetimeFromIcalString(str.slice(slash + 1));
 
                                 ret.push(new cal.FreeBusyInterval(calId, fbType, start, end));
                             }

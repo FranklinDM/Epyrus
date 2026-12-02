@@ -169,7 +169,7 @@ CuImport("resource://gre/modules/Promise.jsm", this);
             let sessionPrefix = "googleapi://" + session.id;
             for each (let calendar in calMgr.getCalendars({})) {
                 let spec = calendar.uri.spec;
-                if (calendar.type == "gdata" && spec.substr(0, sessionPrefix.length) == sessionPrefix) {
+                if (calendar.type == "gdata" && spec.slice(0, sessionPrefix.length) == sessionPrefix) {
                     let match;
                     if ((match = spec.match(/calendar=([^&]*)/))) {
                         existing.add(decodeURIComponent(match[0]));

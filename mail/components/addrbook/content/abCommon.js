@@ -97,7 +97,7 @@ var DirPaneController =
         {
           let disable = false;
           try {
-            let prefName = selectedDirURI.substr(kLdapUrlPrefix.length);
+            let prefName = selectedDirURI.slice(kLdapUrlPrefix.length);
             disable = Services.prefs.getBoolPref(prefName + ".disable_delete");
           }
           catch(ex) {
@@ -605,7 +605,7 @@ function InitViewSortByMenu()
     let elements = document.querySelectorAll('[name="sortas"]');
     for (let i = 0; i < elements.length; i++) {
       let cmd = elements[i].id;
-      let columnForCmd = cmd.substr(10); // everything right of cmd_SortBy
+      let columnForCmd = cmd.slice(10); // everything right of cmd_SortBy
       setSortByMenuItemCheckState(cmd, (sortColumn == columnForCmd));
     }
 

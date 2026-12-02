@@ -393,19 +393,19 @@ cal.toRFC3339 = function(aDateTime) {
                        tzoffset_hr) * 60;
 
     let str = aDateTime.year + "-" +
-        ("00" + (aDateTime.month + 1)).substr(-2) + "-" +
-        ("00" + aDateTime.day).substr(-2);
+        ("00" + (aDateTime.month + 1)).slice(-2) + "-" +
+        ("00" + aDateTime.day).slice(-2);
 
     // Time and Timezone extension
     if (!aDateTime.isDate) {
         str += "T" +
-               ("00" + aDateTime.hour).substr(-2) + ":" +
-               ("00" + aDateTime.minute).substr(-2) + ":" +
-               ("00" + aDateTime.second).substr(-2);
+               ("00" + aDateTime.hour).slice(-2) + ":" +
+               ("00" + aDateTime.minute).slice(-2) + ":" +
+               ("00" + aDateTime.second).slice(-2);
         if (aDateTime.timezoneOffset != 0) {
             str += (full_tzoffset < 0 ? "-" : "+") +
-                   ("00" + tzoffset_hr).substr(-2) + ":" +
-                   ("00" + tzoffset_mn).substr(-2);
+                   ("00" + tzoffset_hr).slice(-2) + ":" +
+                   ("00" + tzoffset_mn).slice(-2);
         } else if (aDateTime.timezone.isFloating) {
             // RFC3339 Section 4.3 Unknown Local Offset Convention
             str += "-00:00";

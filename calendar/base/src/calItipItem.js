@@ -119,7 +119,7 @@ calItipItem.prototype = {
             while (propEnum.hasMoreElements()) {
                 let prop = propEnum.getNext().QueryInterface(Components.interfaces.nsIProperty);
                 let pname = prop.name;
-                if (pname != "X-MOZ-FAKED-MASTER" && pname.substr(0, "X-MOZ-".length) == "X-MOZ-") {
+                if (pname != "X-MOZ-FAKED-MASTER" && pname.slice(0, "X-MOZ-".length) == "X-MOZ-") {
                     item.deleteProperty(prop.name);
                 }
             }

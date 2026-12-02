@@ -317,7 +317,7 @@ function onAccept()
         var anchorNode = gActiveEditor.createElementWithDefaults("a");
         if (anchorNode)
         {
-          anchorNode.name = href.substr(1);
+          anchorNode.name = href.slice(1);
 
           // Insert the anchor into the document, 
           //  but don't let the transaction change the selection

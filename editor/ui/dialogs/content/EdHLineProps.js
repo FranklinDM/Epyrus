@@ -62,7 +62,7 @@ function InitDialog()
   // not accept % values, only pixels
   var height = GetHTMLOrCSSStyleValue(globalElement, "size", "height")
   if (height.includes("px")) {
-    height = height.substr(0, height.indexOf("px"));
+    height = height.slice(0, height.indexOf("px"));
   }
   if(!height) {
     height = 2; //Default value
@@ -118,7 +118,7 @@ function onSaveDefault()
     {
       if (width.includes("%")) {
         percent = true;
-        widthInt = Number(width.substr(0, width.indexOf("%")));
+        widthInt = Number(width.slice(0, width.indexOf("%")));
       } else {
         percent = false;
         widthInt = Number(width);

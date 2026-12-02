@@ -2538,8 +2538,8 @@ function ComposeStartup(aParams)
 
             if (params.format != Components.interfaces.nsIMsgCompFormat.PlainText &&
                 (args.message.endsWith(".htm") || args.message.endsWith(".html") ||
-                 data.substr(pos, 14).toLowerCase() == "<!doctype html" ||
-                 data.substr(pos, 5).toLowerCase() == "<html")) {
+                 data.slice(pos, pos + 14).toLowerCase() == "<!doctype html" ||
+                 data.slice(pos, pos + 5).toLowerCase() == "<html")) {
               // We replace line breaks because otherwise they'll be converted to
               // <br> in nsMsgCompose::BuildBodyMessageAndSignature().
               // Don't do the conversion if the user asked explicitly for plain text.
@@ -3962,7 +3962,7 @@ function RemoveDraft()
   try
   {
     var draftUri = gMsgCompose.compFields.draftId;
-    var msgKey = draftUri.substr(draftUri.indexOf('#') + 1);
+    var msgKey = draftUri.slice(draftUri.indexOf('#') + 1);
     var rdf = Components.classes['@mozilla.org/rdf/rdf-service;1']
                         .getService(Components.interfaces.nsIRDFService);
 
@@ -5382,12 +5382,12 @@ function removeQueryPart(aURL, aQuery)
   if (indexQM < 0)
     return aURL;
 
-  let queryParts = aURL.substr(indexQM + 1).split("&");
+  let queryParts = aURL.slice(indexQM + 1).split("&");
   let indexPart = queryParts.indexOf(aQuery);
   if (indexPart < 0)
     return aURL;
   queryParts.splice(indexPart, 1);
-  return aURL.substr(0, indexQM + 1) + queryParts.join("&");
+  return aURL.slice(0, indexQM + 1) + queryParts.join("&");
 }
 
 function InitEditor()
@@ -5449,7 +5449,7 @@ function InitEditor()
     }
     if (!/^file:/i.test(src)) {
       // Check if this is a protocol that can fetch parts.
-      let protocol = src.substr(0, src.indexOf(":")).toLowerCase();
+      let protocol = src.slice(0, src.indexOf(":")).toLowerCase();
       if (!(Services.io.getProtocolHandler(protocol) instanceof
             Components.interfaces.nsIMsgMessageFetchPartService)) {
         // Can't fetch parts, don't try to load.
@@ -5757,7 +5757,7 @@ function onUnblockResource(aURL, aNode) {
 function loadBlockedImage(aURL, aReturnDataURL = false) {
   let filename;
   if (/^(file|chrome):/i.test(aURL)) {
-    filename = aURL.substr(aURL.lastIndexOf("/") + 1);
+    filename = aURL.slice(aURL.lastIndexOf("/") + 1);
   }
   else {
     let fnMatch = /[?&;]filename=([^?&]+)/.exec(aURL);
