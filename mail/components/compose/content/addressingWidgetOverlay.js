@@ -264,7 +264,7 @@ function awSetInputAndPopupId(inputElem, popupElem, rowNumber)
  */
 function awSetInputAndPopupValue(inputElem, inputValue, popupElem, popupValue, rowNumber, aNotifyRecipientsChanged = true)
 {
-  inputElem.value = inputValue.trimLeft();
+  inputElem.value = inputValue.trimStart();
 
   popupElem.selectedItem = popupElem.childNodes[0].childNodes[awGetSelectItemIndex(popupValue)];
   // TODO: can there be a row without ID yet?

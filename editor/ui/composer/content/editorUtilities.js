@@ -80,14 +80,14 @@ function TrimStringLeft(string)
 {
   if (!string)
     return "";
-  return string.trimLeft();
+  return string.trimStart();
 }
 
 function TrimStringRight(string)
 {
   if (!string)
     return "";
-  return string.trimRight();
+  return string.trimEnd();
 }
 
 // Remove whitespace from both ends of a string
@@ -105,7 +105,7 @@ function TruncateStringAtWordEnd(string, maxLength, addEllipses)
     return "";
 
   // We assume they probably don't want whitespace at the beginning
-  string = string.trimLeft();
+  string = string.trimStart();
   if (string.length <= maxLength)
     return string;
 

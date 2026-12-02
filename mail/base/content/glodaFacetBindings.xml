@@ -1723,7 +1723,7 @@
           else
             snippet = bodyText;
           if (ellipses)
-            snippet = snippet.trimRight() + ellipses;
+            snippet = snippet.trimEnd() + ellipses;
 
           let parent = anonElem("snippet");
           let node = document.createTextNode(snippet);

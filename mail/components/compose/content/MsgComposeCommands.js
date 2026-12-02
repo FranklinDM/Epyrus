@@ -2967,7 +2967,7 @@ function GenericSendMessage(msgType)
 
     // Strip trailing spaces and long consecutive WSP sequences from the
     // subject line to prevent getting only WSP chars on a folded line.
-    let fixedSubject = subject.replace(/\s{74,}/g, "    ").trimRight();
+    let fixedSubject = subject.replace(/\s{74,}/g, "    ").trimEnd();
     if (fixedSubject != subject)
     {
       subject = fixedSubject;
