@@ -515,7 +515,7 @@ menulist > menupopup:not([type="folder"]) > menuseparator {
   }
 
   #appmenu-button {
-    border-width: 1.6px;
+    border-width: 2px;
     -moz-border-left-colors: rgba(255, 255, 255, 0.5) rgba(6, 42, 83, 0.9);
     -moz-border-bottom-colors: rgba(255, 255, 255, 0.5) rgba(6, 42, 83, 0.9);
     -moz-border-right-colors: rgba(255, 255, 255, 0.5) rgba(6, 42, 83, 0.9);
