@@ -62,6 +62,8 @@
   <script type="application/javascript"
           src="chrome://calendar/content/calendar-statusbar.js"/>
 
+  <keyset id="editorKeys"/>
+
   <commandset id="">
     <command id="cmd_recurrence"
              oncommand="editRepeat();"/>
