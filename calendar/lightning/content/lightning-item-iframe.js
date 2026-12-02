@@ -1269,50 +1269,57 @@ function saveDialog(item) {
     let isRichDesc = descDeck && descDeck.selectedIndex == 1;
     if (isRichDesc) {
         syncDescriptionEditorToTextbox();
-        let rawHtml = getElementValue("item-description") || "";
-        let doc = new DOMParser().parseFromString("", "text/html");
-        cal.populateSanitizedHTML(doc.body, rawHtml);
-        let sanitizedHtml = doc.body.innerHTML;
-        let plainText = cal.convertHTMLToPlainText(sanitizedHtml);
+    }
+    let currentDescValue = getElementValue("item-description") || "";
+    let descUnchanged = gDescriptionInitialState &&
+        gDescriptionInitialState.isRich == Boolean(isRichDesc) &&
+        gDescriptionInitialState.value == currentDescValue;
+    if (!descUnchanged) {
+        if (isRichDesc) {
+            let doc = new DOMParser().parseFromString("", "text/html");
+            cal.populateSanitizedHTML(doc.body, currentDescValue);
+            let sanitizedHtml = doc.body.innerHTML;
+            let plainText = cal.convertHTMLToPlainText(sanitizedHtml);
 
-        if (!plainText && !doc.body.textContent.trim()) {
-            setItemProperty(item, "DESCRIPTION", null);
-            if (item.hasProperty("X-ALT-DESC")) {
-                item.deleteProperty("X-ALT-DESC");
-            }
-        } else {
-            let compose = Components.classes["@mozilla.org/messengercompose/compose;1"]
-                .createInstance(Components.interfaces.nsIMsgCompose);
-            let needsHtml =
-                compose.nodeTreeConvertible(doc.body) != Components.interfaces.nsIMsgCompConvertible.Plain;
-
-            setItemProperty(item, "DESCRIPTION", plainText);
-            if (needsHtml) {
-                item.setPropertyParameter(
-                    "DESCRIPTION",
-                    "ALTREP",
-                    "data:text/html," + encodeURIComponent(sanitizedHtml)
-                );
-                if (item.hasProperty("X-ALT-DESC")) {
-                    setItemProperty(item, "X-ALT-DESC", sanitizedHtml);
-                }
-            } else {
-                if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
-                    item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
-                }
+            if (!plainText && !doc.body.textContent.trim()) {
+                setItemProperty(item, "DESCRIPTION", null);
                 if (item.hasProperty("X-ALT-DESC")) {
                     item.deleteProperty("X-ALT-DESC");
                 }
+            } else {
+                let compose = Components.classes["@mozilla.org/messengercompose/compose;1"]
+                    .createInstance(Components.interfaces.nsIMsgCompose);
+                let needsHtml =
+                    compose.nodeTreeConvertible(doc.body) != Components.interfaces.nsIMsgCompConvertible.Plain;
+
+                setItemProperty(item, "DESCRIPTION", plainText);
+                if (needsHtml) {
+                    item.setPropertyParameter(
+                        "DESCRIPTION",
+                        "ALTREP",
+                        "data:text/html," + encodeURIComponent(sanitizedHtml)
+                    );
+                    if (item.hasProperty("X-ALT-DESC")) {
+                        setItemProperty(item, "X-ALT-DESC", sanitizedHtml);
+                    }
+                } else {
+                    if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+                        item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+                    }
+                    if (item.hasProperty("X-ALT-DESC")) {
+                        item.deleteProperty("X-ALT-DESC");
+                    }
+                }
             }
-        }
-    } else {
-        let descValue = getElementValue("item-description");
-        setItemProperty(item, "DESCRIPTION", descValue);
-        if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
-            item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
-        }
-        if (item.hasProperty("X-ALT-DESC")) {
-            item.deleteProperty("X-ALT-DESC");
+        } else {
+            let descValue = getElementValue("item-description");
+            setItemProperty(item, "DESCRIPTION", descValue);
+            if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+                item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+            }
+            if (item.hasProperty("X-ALT-DESC")) {
+                item.deleteProperty("X-ALT-DESC");
+            }
         }
     }
 
@@ -3863,6 +3870,7 @@ function applyValues(aType) {
 
 var gDescriptionHtmlEditorReady = false;
 var gDescriptionPendingHtml = null;
+var gDescriptionInitialState = null;
 
 function getDescriptionHtmlEditor() {
     return document.getElementById("item-description-html-editor");
@@ -3932,7 +3940,11 @@ function initDescriptionEditor(aItem) {
     setElementValue("item-description", rawDesc);
 
     let useRich = Boolean(htmlDesc);
-    setDescriptionRichMode(useRich);
+    gDescriptionInitialState = {
+        isRich: useRich,
+        value: rawDesc,
+    };
+    setDescriptionRichMode(useRich, true);
     sendMessage({
         command: "setElementAttribute",
         argument: {
@@ -3951,17 +3963,25 @@ function initDescriptionEditor(aItem) {
     });
 }
 
-function setDescriptionRichMode(aUseRich) {
+function setDescriptionRichMode(aUseRich, aIsInitialLoad) {
     let deck = document.getElementById("item-description-deck");
     if (!deck) {
         return;
     }
     if (aUseRich) {
         let raw = getElementValue("item-description") || "";
+        if (!aIsInitialLoad && deck.selectedIndex == 0) {
+            let doc = new DOMParser().parseFromString("", "text/html");
+            doc.body.textContent = raw;
+            raw = doc.body.innerHTML.replace(/\r?\n/g, "<br>");
+        }
         gDescriptionPendingHtml = raw;
         deck.selectedIndex = 1;
         ensureDescriptionHtmlEditorReady(function(aEditor) {
             cal.populateSanitizedHTML(aEditor.contentDocument.body, raw);
+            if (aIsInitialLoad && gDescriptionInitialState && gDescriptionInitialState.isRich) {
+                gDescriptionInitialState.value = aEditor.contentDocument.body.innerHTML;
+            }
             gDescriptionPendingHtml = null;
         });
     } else {
