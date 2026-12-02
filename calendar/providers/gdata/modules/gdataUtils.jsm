@@ -971,7 +971,7 @@ ItemSaver.prototype = {
             this.activity.type = "Task";
             return this.parseTaskStream(aData);
         } else {
-            let message = "Invalid Stream type: " + (aData ? aData.kind || aData.toSource() : null);
+            let message = "Invalid Stream type: " + (aData ? aData.kind || JSON.stringify(aData) : null);
             throw new Components.Exception(message, Components.results.NS_ERROR_FAILURE);
         }
     },

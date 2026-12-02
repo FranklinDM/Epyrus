@@ -306,7 +306,7 @@ calGoogleRequest.prototype = {
         }
 
         if (this.mRequestHeaders.size) {
-            cal.LOG("[calGoogleCalendar] Sending request headers: " + this.mRequestHeaders.toSource());
+            cal.LOG("[calGoogleCalendar] Sending request headers: " + JSON.stringify(this.mRequestHeaders));
         }
 
         // Using forEach is needed for backwards compatibility

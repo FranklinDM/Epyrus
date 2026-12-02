@@ -174,7 +174,7 @@ var taskDetailsView = {
             }
         }
 
-        if (categoriesMap.toSource() != "({})") {
+        if (Object.keys(categoriesMap).length > 0) {
             let newItem = item.clone();
             newItem.setCategories(panel.categories.length, panel.categories);
 

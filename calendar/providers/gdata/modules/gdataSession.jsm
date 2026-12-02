@@ -479,8 +479,8 @@ calGoogleSession.prototype = {
                     completeSync(busyRanges);
                 }
             } else {
-                cal.ERROR("[calGoogleCalendar] Invalid freebusy response: " + aData.toSource());
-                failSync(Components.results.NS_ERROR_FAILURE, (aData && aData.toSource()));
+                cal.ERROR("[calGoogleCalendar] Invalid freebusy response: " + JSON.stringify(aData));
+                failSync(Components.results.NS_ERROR_FAILURE, (aData && JSON.stringify(aData)));
             }
         }.bind(this), function(e) {
             cal.ERROR("[calGoogleCalendar] Failed freebusy request: " + e);

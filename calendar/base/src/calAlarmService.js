@@ -455,12 +455,12 @@ calAlarmService.prototype = {
             delete this.mTimerMap[aItem.calendar.id][aItem.hashId][aAlarm.icalString];
 
             // If the item map is empty, remove it from the calendar map
-            if (this.mTimerMap[aItem.calendar.id][aItem.hashId].toSource() == "({})") {
+            if (Object.keys(this.mTimerMap[aItem.calendar.id][aItem.hashId]).length == 0) {
                 delete this.mTimerMap[aItem.calendar.id][aItem.hashId];
             }
 
             // If the calendar map is empty, remove it from the timer map
-            if (this.mTimerMap[aItem.calendar.id].toSource() == "({})") {
+            if (Object.keys(this.mTimerMap[aItem.calendar.id]).length == 0) {
                 delete this.mTimerMap[aItem.calendar.id];
             }
         }
