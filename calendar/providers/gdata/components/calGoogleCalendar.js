@@ -55,7 +55,7 @@ calGoogleCalendar.prototype = {
     }),
 
     /* Used to reset the local cache between releases */
-    CACHE_DB_VERSION: 4,
+    CACHE_DB_VERSION: 5,
 
     /* Member Variables */
     mCalendarName: null,
@@ -635,6 +635,12 @@ calGoogleCalendar.prototype = {
         if (cacheVersion < 4) {
             // Reset cache so ignored event types (e.g., primary calendar
             // birthdays) are purged and re-synced cleanly.
+            needsReset = true;
+        }
+
+        if (cacheVersion < 5) {
+            // Reset cache so HTML descriptions are re-synced into ALTREP
+            // parameters in cal_parameters.
             needsReset = true;
         }
 

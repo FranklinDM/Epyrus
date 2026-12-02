@@ -313,7 +313,7 @@ function EventToJSON(aItem, aOfflineStorage, aIsImport) {
     }
 
     setIf(itemData, "summary", aItem.title);
-    setIf(itemData, "description", aItem.getProperty("DESCRIPTION"));
+    setIf(itemData, "description", cal.getItemDescriptionHTML(aItem) || aItem.getProperty("DESCRIPTION"));
     setIf(itemData, "location", aItem.getProperty("LOCATION"));
     setIf(itemData, "transparency", aItem.getProperty("TRANSP") && aItem.getProperty("TRANSP").toLowerCase());
     setIf(itemData, "visibility", aItem.privacy && aItem.privacy.toLowerCase());
@@ -699,7 +699,27 @@ function JSONToEvent(aEntry, aCalendar, aDefaultReminders, aReferenceItem, aMeta
 
         item.setProperty("URL", aEntry.htmlLink && aCalendar.uri.schemeIs("https") ? aEntry.htmlLink.replace(/^http:/, "https:") : aEntry.htmlLink);
         item.setProperty("CREATED", (aEntry.created ? cal.fromRFC3339(aEntry.created, calendarZone).getInTimezone(cal.UTC()) : null));
-        item.setProperty("DESCRIPTION", aEntry.description);
+        if (aEntry.description) {
+            // Google Calendar descriptions are HTML, but may contain bare
+            // newlines. Convert line breaks, sanitize, and store the plain-text
+            // fallback in DESCRIPTION with the HTML in ALTREP.
+            let parser = Components.classes["@mozilla.org/xmlextras/domparser;1"]
+                .createInstance(Components.interfaces.nsIDOMParser);
+            let doc = parser.parseFromString("", "text/html");
+            cal.populateSanitizedHTML(doc.body, aEntry.description.replace(/\r?\n/g, "<br>"));
+            let sanitizedHtml = doc.body.innerHTML;
+            let plainText = cal.convertHTMLToPlainText(sanitizedHtml);
+            item.setProperty("DESCRIPTION", plainText);
+            if (plainText) {
+                item.setPropertyParameter(
+                    "DESCRIPTION",
+                    "ALTREP",
+                    "data:text/html," + encodeURIComponent(sanitizedHtml)
+                );
+            }
+        } else {
+            item.setProperty("DESCRIPTION", aEntry.description);
+        }
         item.setProperty("LOCATION", aEntry.location);
         item.setProperty("TRANSP", (aEntry.transparency ? aEntry.transparency.toUpperCase() : null));
         item.setProperty("SEQUENCE", aEntry.sequence);
