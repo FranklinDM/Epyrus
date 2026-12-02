@@ -1242,6 +1242,20 @@ calStorageCalendar.prototype = {
                 "  AND recurrence_id_tz = :recurrence_id_tz"
                 );
 
+            this.mSelectParametersForItem = this.mDB.createStatement(
+                "SELECT * FROM cal_parameters" +
+                " WHERE item_id = :item_id" +
+                "   AND cal_id = :cal_id" +
+                "   AND recurrence_id IS NULL"
+                );
+
+            this.mSelectParametersForItemWithRecurrenceId = this.mDB.createStatement(
+                "SELECT * FROM cal_parameters " +
+                "WHERE item_id = :item_id AND cal_id = :cal_id" +
+                "  AND recurrence_id = :recurrence_id" +
+                "  AND recurrence_id_tz = :recurrence_id_tz"
+                );
+
             this.mSelectRecurrenceForItem = this.mDB.createStatement(
                 "SELECT * FROM cal_recurrence " +
                 "WHERE item_id = :item_id AND cal_id = :cal_id"
@@ -1322,6 +1336,10 @@ calStorageCalendar.prototype = {
                 "INSERT INTO cal_properties (cal_id, item_id, recurrence_id, recurrence_id_tz, key, value) " +
                 "VALUES (:cal_id, :item_id, :recurrence_id, :recurrence_id_tz, :key, :value)"
                 );
+            this.mInsertParameter = this.mDB.createStatement(
+                "INSERT INTO cal_parameters (cal_id, item_id, recurrence_id, recurrence_id_tz, key1, key2, value) " +
+                "VALUES (:cal_id, :item_id, :recurrence_id, :recurrence_id_tz, :key1, :key2, :value)"
+                );
             this.mInsertAttendee = this.mDB.createStatement(
                 "INSERT INTO cal_attendees " +
                 "  (cal_id, item_id, recurrence_id, recurrence_id_tz, icalString) " +
@@ -1379,6 +1397,9 @@ calStorageCalendar.prototype = {
             this.mDeleteProperties = this.mDB.createStatement(
                 "DELETE FROM cal_properties WHERE item_id = :item_id AND cal_id = :cal_id"
                 );
+            this.mDeleteParameters = this.mDB.createStatement(
+                "DELETE FROM cal_parameters WHERE item_id = :item_id AND cal_id = :cal_id"
+                );
             this.mDeleteRecurrence = this.mDB.createStatement(
                 "DELETE FROM cal_recurrence WHERE item_id = :item_id AND cal_id = :cal_id"
                 );
@@ -1397,6 +1418,7 @@ calStorageCalendar.prototype = {
 
             // These are only used when deleting an entire calendar
             let extrasTables = ["cal_attendees", "cal_properties",
+                                "cal_parameters",
                                 "cal_recurrence", "cal_attachments",
                                 "cal_metadata", "cal_relations",
                                 "cal_alarms"];
@@ -1446,6 +1468,7 @@ calStorageCalendar.prototype = {
             if (this.mDeleteEvent) { this.mDeleteEvent.finalize(); }
             if (this.mDeleteMetaData) { this.mDeleteMetaData.finalize(); }
             if (this.mDeleteProperties) { this.mDeleteProperties.finalize(); }
+            if (this.mDeleteParameters) { this.mDeleteParameters.finalize(); }
             if (this.mDeleteRecurrence) { this.mDeleteRecurrence.finalize(); }
             if (this.mDeleteRelations) { this.mDeleteRelations.finalize(); }
             if (this.mDeleteTodo) { this.mDeleteTodo.finalize(); }
@@ -1457,6 +1480,7 @@ calStorageCalendar.prototype = {
             if (this.mInsertEvent) { this.mInsertEvent.finalize(); }
             if (this.mInsertMetaData) { this.mInsertMetaData.finalize(); }
             if (this.mInsertProperty) { this.mInsertProperty.finalize(); }
+            if (this.mInsertParameter) { this.mInsertParameter.finalize(); }
             if (this.mInsertRecurrence) { this.mInsertRecurrence.finalize(); }
             if (this.mInsertRelation) { this.mInsertRelation.finalize(); }
             if (this.mInsertTodo) { this.mInsertTodo.finalize(); }
@@ -1475,6 +1499,8 @@ calStorageCalendar.prototype = {
             if (this.mSelectNonRecurringTodosByRange) { this.mSelectNonRecurringTodosByRange.finalize(); }
             if (this.mSelectPropertiesForItem) { this.mSelectPropertiesForItem.finalize(); }
             if (this.mSelectPropertiesForItemWithRecurrenceId) { this.mSelectPropertiesForItemWithRecurrenceId.finalize(); }
+            if (this.mSelectParametersForItem) { this.mSelectParametersForItem.finalize(); }
+            if (this.mSelectParametersForItemWithRecurrenceId) { this.mSelectParametersForItemWithRecurrenceId.finalize(); }
             if (this.mSelectRecurrenceForItem) { this.mSelectRecurrenceForItem.finalize(); }
             if (this.mSelectRelationsForItem) { this.mSelectRelationsForItem.finalize(); }
             if (this.mSelectRelationsForItemWithRecurrenceId) { this.mSelectRelationsForItemWithRecurrenceId.finalize(); }
@@ -1717,11 +1743,15 @@ calStorageCalendar.prototype = {
 
         if (flags & CAL_ITEM_FLAG.HAS_PROPERTIES) {
             let selectItem = null;
+            let selectParam = null;
             if (item.recurrenceId == null) {
                 selectItem = this.mSelectPropertiesForItem;
+                selectParam = this.mSelectParametersForItem;
             } else {
                 selectItem = this.mSelectPropertiesForItemWithRecurrenceId;
                 this.setDateParamHelper(selectItem.params, "recurrence_id", item.recurrenceId);
+                selectParam = this.mSelectParametersForItemWithRecurrenceId;
+                this.setDateParamHelper(selectParam.params, "recurrence_id", item.recurrenceId);
             }
 
             try {
@@ -1749,6 +1779,22 @@ calStorageCalendar.prototype = {
                               item.title + "' (" + item.id + ")!", e);
             } finally {
                 selectItem.reset();
+            }
+
+            try {
+                this.prepareStatement(selectParam);
+                selectParam.params.item_id = item.id;
+                while (selectParam.executeStep()) {
+                    let row = selectParam.row;
+                    if (item.hasProperty(row.key1)) {
+                        item.setPropertyParameter(row.key1, row.key2, row.value);
+                    }
+                }
+            } catch (e) {
+                this.logError("Error getting extra property parameters for item '" +
+                              item.title + "' (" + item.id + ")!", e);
+            } finally {
+                selectParam.reset();
             }
         }
 
@@ -2153,6 +2199,32 @@ calStorageCalendar.prototype = {
         }
     },
 
+    writeParameter: function(item, propName, paramName, paramValue) {
+        try {
+            this.prepareStatement(this.mInsertParameter);
+            let params = this.mInsertParameter.params;
+            params.key1 = propName;
+            params.key2 = paramName;
+            let wParamValue = cal.wrapInstance(paramValue, Components.interfaces.calIDateTime);
+            if (wParamValue) {
+                params.value = wParamValue.nativeTime;
+            } else {
+                try {
+                    params.value = paramValue;
+                } catch (e) {
+                    if (e.result != Components.results.NS_ERROR_ILLEGAL_VALUE) {
+                        throw e;
+                    }
+                }
+            }
+            params.item_id = item.id;
+            this.setDateParamHelper(params, "recurrence_id", item.recurrenceId);
+            this.mInsertParameter.executeStep();
+        } finally {
+            this.mInsertParameter.reset();
+        }
+    },
+
     writeProperties: function(item, olditem) {
         let ret = 0;
         let propEnumerator = item.propertyEnumerator;
@@ -2163,6 +2235,13 @@ calStorageCalendar.prototype = {
                 continue;
             }
             this.writeProperty(item, prop.name, prop.value);
+            if (item.hasProperty(prop.name)) {
+                let paramEnumerator = item.getParameterEnumerator(prop.name);
+                while (paramEnumerator.hasMoreElements()) {
+                    let param = paramEnumerator.getNext().QueryInterface(Components.interfaces.nsIProperty);
+                    this.writeParameter(item, prop.name, param.name, param.value);
+                }
+            }
         }
 
         let cats = item.getCategories({});
@@ -2292,6 +2371,7 @@ calStorageCalendar.prototype = {
         try {
             this.executeItemStatement(this.mDeleteAttendees, "item_id", aID);
             this.executeItemStatement(this.mDeleteProperties, "item_id", aID);
+            this.executeItemStatement(this.mDeleteParameters, "item_id", aID);
             this.executeItemStatement(this.mDeleteRecurrence, "item_id", aID);
             this.executeItemStatement(this.mDeleteEvent, "id", aID);
             this.executeItemStatement(this.mDeleteTodo, "id", aID);
