@@ -12,7 +12,7 @@ Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
     }
 
     monkeyPatch(window, "updateCalendar", function(protofunc /*, ...args */) {
-        let rv = protofunc.apply(this, Array.slice(arguments, 1));
+        let rv = protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         let calendar = getCurrentCalendar();
         let isGoogleCalendar = (calendar.type == "gdata");
         let isTask = cal.isToDo(window.calendarItem);
@@ -127,7 +127,7 @@ Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
     });
 
     monkeyPatch(window, "updateCategoryMenulist", function(protofunc /*, ...args */) {
-        let args = Array.slice(arguments, 1);
+        let args = Array.prototype.slice.call(arguments, 1);
         let rv;
         let calendar = getCurrentCalendar();
         if (calendar.type == "gdata" && cal.isToDo(window.calendarItem)) {
@@ -142,7 +142,7 @@ Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
     });
 
     monkeyPatch(window, "updateReminderDetails", function(protofunc /*, ...args */) {
-        let rv = protofunc.apply(this, Array.slice(arguments, 1));
+        let rv = protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         let reminderList = document.getElementById("item-alarm");
 
         if (reminderList.value == "default") {
@@ -167,7 +167,7 @@ Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
             return null;
         } else {
             item.deleteProperty("X-DEFAULT-ALARM");
-            return protofunc.apply(this, Array.slice(arguments, 1));
+            return protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         }
     })
 

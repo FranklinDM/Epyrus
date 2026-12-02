@@ -150,10 +150,11 @@ var gCloudAttachmentLinkManager = {
         // Replying below quote - we'll select the point right before
         // the signature.  If there's no signature, we'll just use the
         // last node.
-        if (signature && signature.previousSibling)
+        if (signature && signature.previousSibling) {
           selection.collapse(mailBody,
-                             Array.indexOf(childNodes,
-                                           signature.previousSibling));
+                             Array.prototype.indexOf.call(childNodes,
+                                                          signature.previousSibling));
+        }
         else {
           selection.collapse(mailBody, childNodes.length - 1);
           editor.insertLineBreak();
@@ -166,7 +167,7 @@ var gCloudAttachmentLinkManager = {
       } else {
         // Replying above quote
         if (replyCitation.previousSibling) {
-          let nodeIndex = Array.indexOf(childNodes, replyCitation.previousSibling);
+          let nodeIndex = Array.prototype.indexOf.call(childNodes, replyCitation.previousSibling);
           if (nodeIndex <= 0) {
             editor.insertLineBreak();
             nodeIndex = 1;
@@ -184,8 +185,8 @@ var gCloudAttachmentLinkManager = {
     let forwardBody = mailBody.querySelector(".moz-forward-container");
     if (forwardBody) {
       if (forwardBody.previousSibling) {
-        let nodeIndex = Array.indexOf(childNodes,
-                                      forwardBody.previousSibling);
+        let nodeIndex = Array.prototype.indexOf.call(childNodes,
+                                                     forwardBody.previousSibling);
         if (nodeIndex <= 0) {
           editor.insertLineBreak();
           nodeIndex = 1;
@@ -204,7 +205,7 @@ var gCloudAttachmentLinkManager = {
     // If we haven't figured it out at this point, let's see if there's a
     // signature, and just insert before it.
     if (signature && signature.previousSibling) {
-      let nodeIndex = Array.indexOf(childNodes, signature.previousSibling);
+      let nodeIndex = Array.prototype.indexOf.call(childNodes, signature.previousSibling);
       if (nodeIndex <= 0) {
         editor.insertLineBreak();
         nodeIndex = 1;

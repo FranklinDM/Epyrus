@@ -192,29 +192,29 @@ calGoogleCalendar.prototype = {
     },
 
     createEventsURI: function (/* ...extraParts */) {
-        let extraParts = Array.slice(arguments);
+        let extraParts = Array.prototype.slice.call(arguments);
         let eventsURI = null;
         if (this.mCalendarName) {
             let targetName = this.isBirthdayCalendar ? "primary" : this.mCalendarName;
             let encodedName = encodeURIComponent(targetName);
-            let parts = ["calendars", encodedName].concat(Array.filter(extraParts, Boolean));
+            let parts = ["calendars", encodedName].concat(Array.prototype.filter.call(extraParts, Boolean));
             eventsURI = API_BASE.EVENTS + parts.join("/");
         }
         return eventsURI;
     },
 
     createUsersURI: function(/* ...extraParts */) {
-        let extraParts = Array.slice(arguments);
+        let extraParts = Array.prototype.slice.call(arguments);
         let parts = ["users", "me"].concat(extraParts).map(encodeURIComponent);
         return API_BASE.EVENTS + parts.join("/");
     },
 
     createTasksURI: function(/* ...extraParts */) {
-        let extraParts = Array.slice(arguments);
+        let extraParts = Array.prototype.slice.call(arguments);
         let tasksURI = null;
         if (this.mTasklistName) {
             let encodedName = encodeURIComponent(this.mTasklistName);
-            let parts = ["lists", encodedName].concat(Array.filter(extraParts, Boolean));
+            let parts = ["lists", encodedName].concat(Array.prototype.filter.call(extraParts, Boolean));
             tasksURI = API_BASE.TASKS + parts.join("/");
         }
         return tasksURI;

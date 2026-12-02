@@ -5,7 +5,7 @@
 (function() {
     Components.utils.import("resource://gdata-provider/modules/gdataUtils.jsm");
     monkeyPatch(window, "onLoad", function(protofunc) {
-        let rv = protofunc.apply(this, Array.slice(arguments, 1));
+        let rv = protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         if (gCalendar.type == "gdata") {
             let accessRole = gCalendar.getProperty("settings.accessRole");
             let isReader = (accessRole == "freeBusyReader" || accessRole == "reader");
@@ -17,7 +17,7 @@
 
             // Don't allow setting refresh interval to 30 minutes or less
             let refInterval = document.getElementById("calendar-refreshInterval-menupopup");
-            Array.slice(refInterval.childNodes).filter(function(n) {
+            Array.prototype.slice.call(refInterval.childNodes).filter(function(n) {
                 let nv = parseInt(n.getAttribute("value"), 10);
                 return nv < 30 && nv != 0;
             }).forEach(function(n) { refInterval.removeChild(n); });

@@ -1343,7 +1343,7 @@ function checkResolveConflict(aOperation, aCalendar, aItem) {
  * @return             The localized string value.
  */
 function getProviderString(aStringName /*...aParams */) {
-    let aParams = Array.slice(arguments, 1);
+    let aParams = Array.prototype.slice.call(arguments, 1);
     return cal.calGetString("gdata", aStringName, aParams, "gdata-provider");
 }
 
@@ -1360,7 +1360,7 @@ function monkeyPatch(obj, x, func) {
     let old = obj[x];
     obj[x] = function() {
         let parent = old.bind(obj);
-        let args = Array.slice(arguments);
+        let args = Array.prototype.slice.call(arguments);
         args.unshift(parent);
         try {
             return func.apply(obj, args);

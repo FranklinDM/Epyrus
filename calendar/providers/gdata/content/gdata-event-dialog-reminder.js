@@ -82,7 +82,7 @@
     }
 
     monkeyPatch(window, "updateReminder", function(protofunc, event) {
-        let rv = protofunc.apply(this, Array.slice(arguments, 1));
+        let rv = protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         if (event.explicitOriginalTarget.localName == "listitem" ||
             event.explicitOriginalTarget.id == "reminder-remove-button" ||
             !document.commandDispatcher.focusedElement) {
@@ -95,7 +95,7 @@
     });
 
     monkeyPatch(window, "loadReminders", function(protofunc /*, ...args */) {
-        let rv = protofunc.apply(this, Array.slice(arguments, 1));
+        let rv = protofunc.apply(this, Array.prototype.slice.call(arguments, 1));
         checkAllReminders();
         hideReminderRelations();
         hideSMSReminders();
