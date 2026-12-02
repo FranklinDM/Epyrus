@@ -1281,15 +1281,10 @@ function saveDialog(item) {
                 item.deleteProperty("X-ALT-DESC");
             }
         } else {
-            let needsHtml = Boolean(doc.body.querySelector("*:not(br):not(div):not(p)"));
-            if (!needsHtml) {
-                for (let el of doc.body.querySelectorAll("div, p")) {
-                    if (el.attributes.length > 0) {
-                        needsHtml = true;
-                        break;
-                    }
-                }
-            }
+            let compose = Components.classes["@mozilla.org/messengercompose/compose;1"]
+                .createInstance(Components.interfaces.nsIMsgCompose);
+            let needsHtml =
+                compose.nodeTreeConvertible(doc.body) != Components.interfaces.nsIMsgCompConvertible.Plain;
 
             setItemProperty(item, "DESCRIPTION", plainText);
             if (needsHtml) {
