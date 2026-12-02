@@ -7,7 +7,6 @@
 # least one module from search/ on all platforms
 DIRS += [
     'compose',
-    'cloudfile',
     'downloads',
     'preferences',
     'addrbook',

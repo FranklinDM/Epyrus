@@ -7,7 +7,7 @@
  *          rotatePriority, editPriority, rotateStatus, editStatus,
  *          rotateShowTimeAs, editShowTimeAs, updateShowTimeAs, editToDoStatus,
  *          postponeTask, toggleTimezoneLinks, toggleLink, attachURL,
- *          onCommandViewToolbar, onCommandCustomize, attachFileByAccountKey,
+ *          onCommandViewToolbar, onCommandCustomize,
  */
 
 // XXX Need to determine which of these we really need here.
@@ -18,13 +18,6 @@ Components.utils.import("resource:///modules/mailServices.js");
 Components.utils.import("resource://gre/modules/PluralForm.jsm");
 Components.utils.import("resource://gre/modules/Preferences.jsm");
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-
-try {
-    Components.utils.import("resource:///modules/cloudFileAccounts.js");
-} catch (e) {
-    // This will fail on Seamonkey, but thats ok since the pref for cloudfiles
-    // is false, which means the UI will not be shown
-}
 
 // gTabmail is null if we are in a dialog window and not in a tab.
 var gTabmail = document.getElementById("tabmail") || null;
@@ -145,9 +138,6 @@ function receiveMessage(aEvent) {
             setElementValue(arg.id, arg.value, arg.attribute);
             break;
         }
-        case "loadCloudProviders":
-            loadCloudProviders(aEvent.data.items);
-            break;
     }
 }
 
@@ -1025,70 +1015,4 @@ function onCommandCustomize() {
                       false,                              // is mode toolbar yes/no?
                       null,                               // callback function
                       "dialog");                          // name of this mode
-}
-
-/**
- * Add menu items to the UI for attaching files using a cloud provider.
- *
- * @param {Object[]} aItemObjects  Array of objects that each contain
- *                                 data to create a menuitem
- */
-function loadCloudProviders(aItemObjects) {
-    /**
-     * Deletes any existing menu items in aParentNode that have a
-     * cloudProviderAccountKey attribute.
-     *
-     * @param {nsIDOMNode} aParentNode  A menupopup containing menu items
-     */
-    function deleteAlreadyExisting(aParentNode) {
-        for (let node of aParentNode.childNodes) {
-            if (node.cloudProviderAccountKey) {
-                aParentNode.removeChild(node);
-            }
-        }
-    }
-
-    // Delete any existing menu items with a cloudProviderAccountKey,
-    // needed for the tab case to prevent duplicate menu items, and
-    // helps keep the menu items current.
-    let toolbarPopup = document.getElementById("button-attach-menupopup");
-    if (toolbarPopup) {
-        deleteAlreadyExisting(toolbarPopup);
-    }
-    let optionsPopup = document.getElementById("options-attachments-menupopup");
-    if (optionsPopup) {
-        deleteAlreadyExisting(optionsPopup);
-    }
-
-    for (let itemObject of aItemObjects) {
-        // Create a menu item.
-        let item = createXULElement("menuitem");
-        item.setAttribute("label", itemObject.label);
-        item.setAttribute("observes", "cmd_attach_cloud");
-        item.setAttribute("oncommand", "attachFileByAccountKey(event.target.cloudProviderAccountKey); event.stopPropagation();");
-
-        if (itemObject.class) {
-            item.setAttribute("class", itemObject.class);
-            item.setAttribute("image", itemObject.image);
-        }
-
-        // Add the menu item to the UI.
-        if (toolbarPopup) {
-            toolbarPopup.appendChild(item.cloneNode(true)).cloudProviderAccountKey = itemObject.cloudProviderAccountKey;
-        }
-        if (optionsPopup) {
-            // This one doesn't need to clone, just use the item itself.
-            optionsPopup.appendChild(item).cloudProviderAccountKey = itemObject.cloudProviderAccountKey;
-        }
-    }
-}
-
-/**
- * Send a message to attach a file using a given cloud provider,
- * to be identified by the cloud provider's accountKey.
- *
- * @param {string} aAccountKey  The accountKey for a cloud provider
- */
-function attachFileByAccountKey(aAccountKey) {
-    sendMessage({ command: "attachFileByAccountKey", accountKey: aAccountKey });
 }

@@ -65,8 +65,6 @@
     <command id="cmd_attach_url"
              disable-on-readonly="true"
              oncommand="attachURL()"/>
-    <command id="cmd_attach_cloud"
-             disable-on-readonly="true"/>
     <command id="cmd_openAttachment"
              oncommand="openAttachment()"/>
     <command id="cmd_copyAttachment"
