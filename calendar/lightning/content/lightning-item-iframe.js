@@ -1265,11 +1265,60 @@ function saveDialog(item) {
     }
 
     // Description
-    syncDescriptionEditorToTextbox();
-    let descValue = getElementValue("item-description");
-    setItemProperty(item, "DESCRIPTION", descValue);
-    if (item.hasProperty("X-ALT-DESC")) {
-        setItemProperty(item, "X-ALT-DESC", descValue);
+    let descDeck = document.getElementById("item-description-deck");
+    let isRichDesc = descDeck && descDeck.selectedIndex == 1;
+    if (isRichDesc) {
+        syncDescriptionEditorToTextbox();
+        let rawHtml = getElementValue("item-description") || "";
+        let doc = new DOMParser().parseFromString("", "text/html");
+        cal.populateSanitizedHTML(doc.body, rawHtml);
+        let sanitizedHtml = doc.body.innerHTML;
+        let plainText = cal.convertHTMLToPlainText(sanitizedHtml);
+
+        if (!plainText && !doc.body.textContent.trim()) {
+            setItemProperty(item, "DESCRIPTION", null);
+            if (item.hasProperty("X-ALT-DESC")) {
+                item.deleteProperty("X-ALT-DESC");
+            }
+        } else {
+            let needsHtml = Boolean(doc.body.querySelector("*:not(br):not(div):not(p)"));
+            if (!needsHtml) {
+                for (let el of doc.body.querySelectorAll("div, p")) {
+                    if (el.attributes.length > 0) {
+                        needsHtml = true;
+                        break;
+                    }
+                }
+            }
+
+            setItemProperty(item, "DESCRIPTION", plainText);
+            if (needsHtml) {
+                item.setPropertyParameter(
+                    "DESCRIPTION",
+                    "ALTREP",
+                    "data:text/html," + encodeURIComponent(sanitizedHtml)
+                );
+                if (item.hasProperty("X-ALT-DESC")) {
+                    setItemProperty(item, "X-ALT-DESC", sanitizedHtml);
+                }
+            } else {
+                if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+                    item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+                }
+                if (item.hasProperty("X-ALT-DESC")) {
+                    item.deleteProperty("X-ALT-DESC");
+                }
+            }
+        }
+    } else {
+        let descValue = getElementValue("item-description");
+        setItemProperty(item, "DESCRIPTION", descValue);
+        if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+            item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+        }
+        if (item.hasProperty("X-ALT-DESC")) {
+            item.deleteProperty("X-ALT-DESC");
+        }
     }
 
     // Event Status

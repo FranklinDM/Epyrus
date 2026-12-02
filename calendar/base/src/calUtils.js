@@ -1915,14 +1915,28 @@ function findItemWindow(aItem) {
 
 
 /**
- * Return the HTML description for aItem if X-ALT-DESC with FMTTYPE=text/html
- * is present, or if DESCRIPTION itself contains HTML markup. Returns null for
- * plain-text descriptions.
+ * Return the HTML description for aItem if DESCRIPTION has an ALTREP data:text/html
+ * parameter, X-ALT-DESC with FMTTYPE=text/html is present, or if DESCRIPTION itself
+ * contains HTML markup. Returns null for plain-text descriptions.
  *
  * @param {calIItemBase} aItem
  * @returns {?string}
  */
 function getItemDescriptionHTML(aItem) {
+    if (aItem.hasProperty("DESCRIPTION") && aItem.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+        let altRep = aItem.getPropertyParameter("DESCRIPTION", "ALTREP");
+        let prefix = "data:text/html,";
+        if (altRep && altRep.slice(0, prefix.length).toLowerCase() == prefix) {
+            try {
+                let htmlDesc = decodeURIComponent(altRep.slice(prefix.length));
+                if (htmlDesc && htmlDesc.length) {
+                    return htmlDesc;
+                }
+            } catch (e) {
+                // Fall through to X-ALT-DESC / DESCRIPTION if ALTREP cannot be decoded.
+            }
+        }
+    }
     if (aItem.hasProperty("X-ALT-DESC")) {
         let fmtType = aItem.getPropertyParameter("X-ALT-DESC", "FMTTYPE");
         if (fmtType && fmtType.toLowerCase() == "text/html") {
