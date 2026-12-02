@@ -1011,7 +1011,8 @@ var MessageTextFilter = {
         term = null;
         let splitPhrases = groupedPhrases.split("|");
         for (let phrase of splitPhrases) {
-          for (let [tfName, tfValue] in Iterator(aFilterValue.states)) {
+          for (let tfName of Object.keys(aFilterValue.states)) {
+            let tfValue = aFilterValue.states[tfName];
             if (!tfValue)
               continue;
             let tfDef = this.textFilterDefs[tfName];

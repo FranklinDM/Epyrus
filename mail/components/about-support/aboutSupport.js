@@ -23,12 +23,14 @@ var gMessengerBundle = Services.strings.createBundle(
   "chrome://messenger/locale/messenger.properties");
 
 var gSocketTypes = {};
-for (let [str, index] in Iterator(Ci.nsMsgSocketType))
-  gSocketTypes[index] = str;
+for (let str of Object.keys(Ci.nsMsgSocketType)) {
+  gSocketTypes[Ci.nsMsgSocketType[str]] = str;
+}
 
 var gAuthMethods = {};
-for (let [str, index] in Iterator(Ci.nsMsgAuthMethod))
-  gAuthMethods[index] = str;
+for (let str of Object.keys(Ci.nsMsgAuthMethod)) {
+  gAuthMethods[Ci.nsMsgAuthMethod[str]] = str;
+}
 
 // l10n properties in messenger.properties corresponding to each auth method
 var gAuthMethodProperties = {
