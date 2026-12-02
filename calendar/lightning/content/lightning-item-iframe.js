@@ -50,6 +50,20 @@ var gConfig = {
 //   - gTimezoneEnabled
 //   - gShowLink
 
+var eventDialogRequestObserver = {
+    observe: function(aSubject, aTopic, aData) {
+        if (aTopic == "http-on-modify-request" &&
+            aSubject instanceof Components.interfaces.nsIChannel &&
+            aSubject.loadInfo &&
+            aSubject.loadInfo.loadingDocument) {
+            let editor = getDescriptionHtmlEditor();
+            if (editor && aSubject.loadInfo.loadingDocument == editor.contentDocument) {
+                aSubject.cancel(Components.results.NS_ERROR_ABORT);
+            }
+        }
+    }
+};
+
 var eventDialogQuitObserver = {
     observe: function(aSubject, aTopic, aData) {
         // Check whether or not we want to veto the quit request (unless another
@@ -363,6 +377,10 @@ function onLoad() {
     Services.obs.addObserver(eventDialogQuitObserver,
                              "quit-application-requested", false);
 
+    // This stops the rich description editor from loading remote HTTP(S) content.
+    Services.obs.addObserver(eventDialogRequestObserver,
+                             "http-on-modify-request", false);
+
     // Normally, Enter closes a <dialog>. We want this to rather on Ctrl+Enter.
     // Stopping event propagation doesn't seem to work, so just overwrite the
     // function that does this.
@@ -379,6 +397,8 @@ function onLoad() {
 onLoad.hasLoaded = false;
 
 function onEventDialogUnload() {
+    Services.obs.removeObserver(eventDialogRequestObserver,
+                                "http-on-modify-request");
     Services.obs.removeObserver(eventDialogQuitObserver,
                                 "quit-application-requested");
     eventDialogCalendarObserver.cancel();
