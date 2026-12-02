@@ -257,7 +257,7 @@ function boxAppendItemDescription(aBox, aItem, aNeedsSeparator) {
             "div"
         );
         htmlDiv.setAttribute("class", "tooltipBody");
-        cal.populateSanitizedHTML(htmlDiv, htmlDesc);
+        cal.populateSanitizedHTML(htmlDiv, htmlDesc, true);
         aBox.appendChild(htmlDiv);
         return;
     }

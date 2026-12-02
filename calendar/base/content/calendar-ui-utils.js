@@ -668,7 +668,7 @@ function renderItemDescription(aItem, aTextbox, aHtmlContainer) {
     if (htmlDesc) {
         aTextbox.setAttribute("hidden", "true");
         aHtmlContainer.removeAttribute("hidden");
-        cal.populateSanitizedHTML(aHtmlContainer, htmlDesc);
+        cal.populateSanitizedHTML(aHtmlContainer, htmlDesc, true);
 
         if (!aHtmlContainer._calHtmlClickBound) {
             aHtmlContainer._calHtmlClickBound = true;

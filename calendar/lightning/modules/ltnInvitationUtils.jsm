@@ -87,9 +87,6 @@ ltn.invitation = {
         let doc = cal.xml.parseFile("chrome://lightning/content/lightning-invitation.xhtml");
         let formatter = cal.getDateFormatter();
 
-        let linkConverter = Components.classes["@mozilla.org/txttohtmlconv;1"]
-                                      .getService(Components.interfaces.mozITXTToHTMLConv);
-
         let field = function(aField, aContentText, aConvert) {
             let descr = doc.getElementById("imipHtml-" + aField + "-descr");
             if (descr) {
@@ -101,20 +98,7 @@ ltn.invitation = {
                 let content = doc.getElementById("imipHtml-" + aField + "-content");
                 doc.getElementById("imipHtml-" + aField + "-row").hidden = false;
                 if (aConvert) {
-                    // we convert special characters first to not mix up html conversion
-                    let mode = Components.interfaces.mozITXTToHTMLConv.kEntities;
-                    let contentText = linkConverter.scanTXT(aContentText, mode);
-                    try {
-                        // kGlyphSubstitution may lead to unexpected results when used in scanHTML
-                        mode = Components.interfaces.mozITXTToHTMLConv.kStructPhrase +
-                               Components.interfaces.mozITXTToHTMLConv.kGlyphSubstitution +
-                               Components.interfaces.mozITXTToHTMLConv.kURLs;
-                        content.innerHTML = linkConverter.scanHTML(contentText, mode);
-                    } catch (e) {
-                        mode = Components.interfaces.mozITXTToHTMLConv.kStructPhrase +
-                               Components.interfaces.mozITXTToHTMLConv.kURLs;
-                        content.innerHTML = linkConverter.scanHTML(contentText, mode);
-                    }
+                    cal.populateSanitizedHTML(content, aContentText, true);
                 } else {
                     content.textContent = aContentText;
                 }
@@ -201,7 +185,7 @@ ltn.invitation = {
         field("comment", aEvent.getProperty("COMMENT"), true);
 
         // DESCRIPTION field
-        let eventDescription = (aEvent.getProperty("DESCRIPTION") || "")
+        let eventDescription = (cal.getItemDescriptionHTML(aEvent) || aEvent.getProperty("DESCRIPTION") || "")
                                     /* Remove the useless "Outlookism" squiggle. */
                                     .replace("*~*~*~*~*~*~*~*~*~*", "");
         field("description", eventDescription, true);

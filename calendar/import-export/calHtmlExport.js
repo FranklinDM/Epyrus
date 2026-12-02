@@ -110,7 +110,7 @@ calHtmlExporter.prototype = {
                     setupTextRow("description", " ", "htmlPrefixDescription");
                     let descNode = itemNode.querySelector(".description");
                     if (descNode) {
-                        cal.populateSanitizedHTML(descNode, htmlDesc);
+                        cal.populateSanitizedHTML(descNode, htmlDesc, true);
                     }
                 }
             } else {
