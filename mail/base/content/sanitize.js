@@ -238,12 +238,15 @@ Sanitizer.getClearRange = function (ts) {
 };
 
 Sanitizer._prefs = null;
-Sanitizer.__defineGetter__("prefs", function()
-{
-  return Sanitizer._prefs ? Sanitizer._prefs
-    : Sanitizer._prefs = Services.prefs
-                                 .getBranch(Sanitizer
-                                 .prefDomain);
+Object.defineProperty(Sanitizer, "prefs", {
+  get: function() {
+    return Sanitizer._prefs ? Sanitizer._prefs
+      : Sanitizer._prefs = Services.prefs
+                                   .getBranch(Sanitizer
+                                   .prefDomain);
+  },
+  configurable: true,
+  enumerable: true,
 });
 
 // Shows sanitization UI

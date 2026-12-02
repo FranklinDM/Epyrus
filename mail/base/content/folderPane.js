@@ -1200,7 +1200,7 @@ var gFolderTreeView = {
       let folderItem = new ftvItem(subFolders[0]);
       folderItem._level = 0;
       if (flag & nsMsgFolderFlags.Inbox)
-        folderItem.__defineGetter__("children", () => []);
+        Object.defineProperty(folderItem, "children", { get: () => [], configurable: true, enumerable: true });
       if (position == undefined)
         map.push(folderItem);
       else
@@ -1249,7 +1249,7 @@ var gFolderTreeView = {
       // don't show sub-folders of the inbox, but I think Archives/Sent, etc
       // should have the sub-folders.
       if (flag & nsMsgFolderFlags.Inbox)
-        child.__defineGetter__("children", () => []);
+        Object.defineProperty(child, "children", { get: () => [], configurable: true, enumerable: true });
       // If we have consecutive children with the same server, then both
       // should display as folder - server.
       if (prevChild && (child._folder.server == prevChild._folder.server)) {
@@ -1605,7 +1605,7 @@ var gFolderTreeView = {
 
         // There are no children in this view!
         for (let folder of map) {
-          folder.__defineGetter__("children", () => []);
+          Object.defineProperty(folder, "children", { get: () => [], configurable: true, enumerable: true });
           folder.addServerName = true;
         }
         sortFolderItems(map);
@@ -1700,7 +1700,7 @@ var gFolderTreeView = {
         // There are no children in this view!
         for (let item of faves) {
           let name = item._folder.abbreviatedName.toLocaleLowerCase();
-          item.__defineGetter__("children", () => []);
+          Object.defineProperty(item, "children", { get: () => [], configurable: true, enumerable: true });
           item.addServerName = dupeNames.has(name);
         }
         sortFolderItems(faves);
@@ -1753,7 +1753,7 @@ var gFolderTreeView = {
         // And we want to display the account name to distinguish folders w/
         // the same name.
         for (let folder of items) {
-          folder.__defineGetter__("children", () => []);
+          Object.defineProperty(folder, "children", { get: () => [], configurable: true, enumerable: true });
           folder.addServerName = true;
         }
 
@@ -2121,7 +2121,7 @@ var gFolderTreeView = {
       newChild.useServerNameOnly = true;
     }
     if (aItem.flags & nsMsgFolderFlags.Inbox)
-      newChild.__defineGetter__("children", () => []);
+      Object.defineProperty(newChild, "children", { get: () => [], configurable: true, enumerable: true });
     if (parent)
       this._addChildToView(parent, parentIndex, newChild);
     else {

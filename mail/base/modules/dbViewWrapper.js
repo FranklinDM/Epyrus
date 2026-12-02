@@ -848,13 +848,17 @@ DBViewWrapper.prototype = {
     this._underlyingFolders = [];
 
     let dis = this;
-    this.__defineGetter__('searchFolders', function() {
-                            return dis._underlyingFolders;
-                          });
-    this.__defineSetter__('searchFolders', function(aSearchFolders) {
-                            dis._underlyingFolders = aSearchFolders;
-                            dis._applyViewChanges();
-                          });
+    Object.defineProperty(this, "searchFolders", {
+      get: function() {
+        return dis._underlyingFolders;
+      },
+      set: function(aSearchFolders) {
+        dis._underlyingFolders = aSearchFolders;
+        dis._applyViewChanges();
+      },
+      configurable: true,
+      enumerable: true,
+    });
 
     this.search = new SearchSpec(this);
     // the search view uses the order in which messages are added as the

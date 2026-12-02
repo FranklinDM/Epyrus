@@ -115,7 +115,7 @@ StandaloneFolderDisplayWidget.prototype = {
   },
 
   _superSelectedMessageUrisGetter:
-    FolderDisplayWidget.prototype.__lookupGetter__('selectedMessageUris'),
+    Object.getOwnPropertyDescriptor(FolderDisplayWidget.prototype, "selectedMessageUris").get,
   /**
    * Check with the message display widget to see if it has a dummy; if so, just
    *  return the dummy's URI, as the nsMsgDBView logic that our superclass uses

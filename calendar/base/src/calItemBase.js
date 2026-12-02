@@ -1130,6 +1130,10 @@ function makeMemberAttr(ctor, varname, dflt, attr, asProperty) {
             return (this[varname] = value);
         }
     };
-    ctor.prototype.__defineGetter__(attr, getter);
-    ctor.prototype.__defineSetter__(attr, setter);
+    Object.defineProperty(ctor.prototype, attr, {
+        get: getter,
+        set: setter,
+        configurable: true,
+        enumerable: true,
+    });
 }

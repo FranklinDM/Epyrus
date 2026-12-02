@@ -112,7 +112,9 @@ calGoogleCalendar.prototype = {
 
     get id() { return this.mID; },
     set id(val) {
-        let setter = this.__proto__.__proto__.__lookupSetter__("id");
+        let setter = Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(Object.getPrototypeOf(this)), "id"
+        ).set;
         val = setter.call(this, val);
 
         if (this.id && this.uri) {

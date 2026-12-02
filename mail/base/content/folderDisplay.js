@@ -2750,20 +2750,22 @@ FakeTreeBoxObject.prototype = {
 function FTBO_stubOutAttributes(aObj, aAttribNames) {
   for (let attrName of aAttribNames) {
     let myAttrName = attrName;
-    aObj.__defineGetter__(attrName,
-      function() {
+    Object.defineProperty(aObj, attrName, {
+      get: function() {
         let msg = "Read access to stubbed attribute " + myAttrName;
         dump(msg + "\n");
         debugger;
         throw new Error(msg);
-      });
-    aObj.__defineSetter__(attrName,
-      function() {
+      },
+      set: function() {
         let msg = "Write access to stubbed attribute " + myAttrName;
         dump(msg + "\n");
         debugger;
         throw new Error(msg);
-      });
+      },
+      configurable: true,
+      enumerable: true,
+    });
   }
 }
 function FTBO_stubOutMethods(aObj, aMethodNames) {

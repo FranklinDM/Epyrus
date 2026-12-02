@@ -857,11 +857,19 @@ calCachedCalendar.prototype = {
 (function() {
     function defineForwards(proto, targetName, functions, getters, gettersAndSetters) {
         function defineForwardGetter(attr) {
-            proto.__defineGetter__(attr, function() { return this[targetName][attr]; });
+            Object.defineProperty(proto, attr, {
+                get: function() { return this[targetName][attr]; },
+                configurable: true,
+                enumerable: true,
+            });
         }
         function defineForwardGetterAndSetter(attr) {
-            defineForwardGetter(attr);
-            proto.__defineSetter__(attr, function(value) { return (this[targetName][attr] = value); });
+            Object.defineProperty(proto, attr, {
+                get: function() { return this[targetName][attr]; },
+                set: function(value) { return (this[targetName][attr] = value); },
+                configurable: true,
+                enumerable: true,
+            });
         }
         function defineForwardFunction(funcName) {
             proto[funcName] = function(...args) {

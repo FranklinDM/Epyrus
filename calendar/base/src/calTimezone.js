@@ -49,8 +49,10 @@ calICALJSTimezone.prototype = {
         } catch (e) {
             // Just use the TZID if the string is mising.
         }
-        this.__defineGetter__("displayName", () => {
-            return displayName;
+        Object.defineProperty(this, "displayName", {
+            get: () => displayName,
+            configurable: true,
+            enumerable: true,
         });
         return displayName;
     },

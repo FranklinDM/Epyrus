@@ -153,10 +153,14 @@ calStorageCalendar.prototype = {
 
     // attribute AUTF8String id;
     get id() {
-        return this.__proto__.__proto__.__lookupGetter__("id").call(this);
+        return Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(Object.getPrototypeOf(this)), "id"
+        ).get.call(this);
     },
     set id(val) {
-        let id = this.__proto__.__proto__.__lookupSetter__("id").call(this, val);
+        let id = Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(Object.getPrototypeOf(this)), "id"
+        ).set.call(this, val);
 
         if (!this.mDB && this.uri && this.id) {
             // Prepare the database as soon as we have an id and an uri.
@@ -167,7 +171,9 @@ calStorageCalendar.prototype = {
 
     // attribute nsIURI uri;
     get uri() {
-        return this.__proto__.__proto__.__lookupGetter__("uri").call(this);
+        return Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(Object.getPrototypeOf(this)), "uri"
+        ).get.call(this);
     },
     set uri(aUri) {
         // We can only load once
@@ -175,7 +181,9 @@ calStorageCalendar.prototype = {
             throw Components.results.NS_ERROR_FAILURE;
         }
 
-        let uri = this.__proto__.__proto__.__lookupSetter__("uri").call(this, aUri);
+        let uri = Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(Object.getPrototypeOf(this)), "uri"
+        ).set.call(this, aUri);
 
         if (!this.mDB && this.uri && this.id) {
             // Prepare the database as soon as we have an id and an uri.
