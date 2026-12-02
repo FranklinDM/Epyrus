@@ -1916,8 +1916,8 @@ function findItemWindow(aItem) {
 
 /**
  * Return the HTML description for aItem if DESCRIPTION has an ALTREP data:text/html
- * parameter, X-ALT-DESC with FMTTYPE=text/html is present, or if DESCRIPTION itself
- * contains HTML markup. Returns null for plain-text descriptions.
+ * parameter or X-ALT-DESC with FMTTYPE=text/html is present. Returns null for
+ * plain-text descriptions.
  *
  * @param {calIItemBase} aItem
  * @returns {?string}
@@ -1933,7 +1933,7 @@ function getItemDescriptionHTML(aItem) {
                     return htmlDesc;
                 }
             } catch (e) {
-                // Fall through to X-ALT-DESC / DESCRIPTION if ALTREP cannot be decoded.
+                // Fall through to X-ALT-DESC if ALTREP cannot be decoded.
             }
         }
     }
@@ -1944,13 +1944,6 @@ function getItemDescriptionHTML(aItem) {
             if (htmlDesc && htmlDesc.length) {
                 return htmlDesc;
             }
-        }
-    }
-    if (aItem.hasProperty("DESCRIPTION")) {
-        let plainDesc = aItem.getProperty("DESCRIPTION");
-        if (plainDesc &&
-            /<\/?(?:a|b|br|div|em|font|h[1-6]|hr|i|li|ol|p|span|strong|table|td|th|tr|u|ul)\b/i.test(plainDesc)) {
-            return plainDesc;
         }
     }
     return null;
