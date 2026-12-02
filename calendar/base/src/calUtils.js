@@ -1955,7 +1955,8 @@ function populateSanitizedHTML(aContainer, aHTML) {
     let parserUtils = Components.classes["@mozilla.org/parserutils;1"]
         .getService(Components.interfaces.nsIParserUtils);
     let flags = Components.interfaces.nsIParserUtils.SanitizerDropForms |
-                Components.interfaces.nsIParserUtils.SanitizerDropMedia;
+                Components.interfaces.nsIParserUtils.SanitizerDropMedia |
+                Components.interfaces.nsIParserUtils.SanitizerAllowStyle;
     let fragment = parserUtils.parseFragment(
         aHTML,
         flags,
@@ -1963,6 +1964,9 @@ function populateSanitizedHTML(aContainer, aHTML) {
         null,
         aContainer
     );
+    for (let style of fragment.querySelectorAll("style")) {
+        style.remove();
+    }
     aContainer.appendChild(fragment);
 }
 
