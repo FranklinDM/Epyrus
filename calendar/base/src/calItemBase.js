@@ -47,7 +47,7 @@ calItemBase.prototype = {
         this.wrappedJSObject = this;
         this.mProperties = new calPropertyBag();
         this.mPropertyParams = {};
-        this.mProperties.setProperty("CREATED", cal.jsDateToDateTime(new Date()));
+        this.setProperty("CREATED", cal.jsDateToDateTime(new Date()));
     },
 
     /**
@@ -413,6 +413,9 @@ calItemBase.prototype = {
         aName = aName.toUpperCase();
         if (aValue || !isNaN(parseInt(aValue, 10))) {
             this.mProperties.setProperty(aName, aValue);
+            if (!(aName in this.mPropertyParams)) {
+                this.mPropertyParams[aName] = {};
+            }
         } else {
             this.deleteProperty(aName);
         }
@@ -441,10 +444,14 @@ calItemBase.prototype = {
     getPropertyParameter: function(aPropName, aParamName) {
         let propName = aPropName.toUpperCase();
         let paramName = aParamName.toUpperCase();
-        if (propName in this.mPropertyParams && paramName in this.mPropertyParams[propName]) {
-            // If the property is not in mPropertyParams, then this just means
-            // there are no properties set.
-            return this.mPropertyParams[propName][paramName];
+        if (propName in this.mPropertyParams) {
+            if (paramName in this.mPropertyParams[propName]) {
+                return this.mPropertyParams[propName][paramName];
+            }
+            return null;
+        }
+        if (this.mIsProxy && this.mProperties.getProperty_(propName) === undefined) {
+            return this.mParentItem.getPropertyParameter(propName, paramName);
         }
         return null;
     },
@@ -454,8 +461,13 @@ calItemBase.prototype = {
     hasPropertyParameter: function(aPropName, aParamName) {
         let propName = aPropName.toUpperCase();
         let paramName = aParamName.toUpperCase();
-        return (propName in this.mPropertyParams) &&
-                (paramName in this.mPropertyParams[propName]);
+        if (propName in this.mPropertyParams) {
+            return (paramName in this.mPropertyParams[propName]);
+        }
+        if (this.mIsProxy && this.mProperties.getProperty_(propName) === undefined) {
+            return this.mParentItem.hasPropertyParameter(propName, paramName);
+        }
+        return false;
     },
 
     // void setPropertyParameter(in AString aPropertyName,
