@@ -9,10 +9,10 @@ Components.utils.import("resource://gre/modules/Promise.jsm", this);
 
 (function() {
     function pageorder(anchor /*, ...pages */) {
-        let pages = Array.slice(arguments, 1);
+        let pages = Array.prototype.slice.call(arguments, 1);
         let wizard = document.documentElement;
         let page = wizard.getPageById(anchor);
-        for each (let id in pages) {
+        for (let id of pages) {
             page.next = id;
             page = wizard.getPageById(id);
         }
@@ -160,11 +160,11 @@ Components.utils.import("resource://gre/modules/Promise.jsm", this);
             session = sessionMgr.getSessionById(newSessionItem.value, true);
         }
 
-        PromiseAll([session.getTasksList(), session.getCalendarList()])
+        Promise.all([session.getTasksList(), session.getCalendarList()])
                .then(function([tasksLists, calendarList]) {
             let existing = new Set();
             let sessionPrefix = "googleapi://" + session.id;
-            for each (let calendar in calMgr.getCalendars({})) {
+            for (let calendar of calMgr.getCalendars({})) {
                 let spec = calendar.uri.spec;
                 if (calendar.type == "gdata" && spec.slice(0, sessionPrefix.length) == sessionPrefix) {
                     let match;
