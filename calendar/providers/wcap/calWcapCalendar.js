@@ -58,7 +58,7 @@ calWcapCalendar.prototype = {
                 log("error: " + msg, context);
                 break;
         }
-        this.__proto__.__proto__.notifyError.apply(
+        Object.getPrototypeOf(Object.getPrototypeOf(this)).notifyError.apply(
             this,
             err instanceof Components.interfaces.nsIException
             ? [err.result, err.message]
@@ -145,7 +145,7 @@ calWcapCalendar.prototype = {
                 return 1;
         }
 
-        let value = this.__proto__.__proto__.getProperty.apply(this, arguments);
+        let value = Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
         switch (aName) {
             case "readOnly":
                 if (value === null) {
@@ -180,7 +180,7 @@ calWcapCalendar.prototype = {
                 }
                 // falls through
             default:
-                this.__proto__.__proto__.setProperty.apply(this, arguments);
+                Object.getPrototypeOf(Object.getPrototypeOf(this)).setProperty.apply(this, arguments);
                 break;
         }
     },

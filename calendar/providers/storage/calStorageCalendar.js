@@ -145,7 +145,7 @@ calStorageCalendar.prototype = {
             case "capabilities.removeModes":
                 return ["delete"];
         }
-        return this.__proto__.__proto__.getProperty.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
     },
 
     // readonly attribute AUTF8String type;

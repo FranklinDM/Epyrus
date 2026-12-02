@@ -846,7 +846,7 @@ function doQueryInterface(aSelf, aProto, aIID, aList, aClassInfo) {
     }
 
     if (aProto) {
-        let base = aProto.__proto__;
+        let base = Object.getPrototypeOf(aProto);
         if (base && base.QueryInterface) {
             // Try to QI the base prototype
             return base.QueryInterface.call(aSelf, aIID);

@@ -452,11 +452,11 @@ cal.ObserverBag.prototype = {
                 --this.mBatchCount;
                 break;
         }
-        return this.__proto__.__proto__.notify.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).notify.apply(this, arguments);
     },
 
     add: function(iface) {
-        if (this.__proto__.__proto__.add.apply(this, arguments) && (this.mBatchCount > 0)) {
+        if (Object.getPrototypeOf(Object.getPrototypeOf(this)).add.apply(this, arguments) && (this.mBatchCount > 0)) {
             // Replay batch notifications, because the onEndBatch notifications are yet to come.
             // We may think about doing the reverse on remove, though I currently see no need:
             for (let i = this.mBatchCount; i--;) {

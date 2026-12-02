@@ -200,7 +200,7 @@ SearchFolderDisplayWidget.prototype = {
     // result text is only for when we are not searching
     if (!this.view.searching)
       this.updateStatusResultText();
-    this.__proto__.__proto__.onMessagesRemoved.call(this);
+    Object.getPrototypeOf(Object.getPrototypeOf(this)).onMessagesRemoved.call(this);
   },
 
   updateStatusResultText: function() {

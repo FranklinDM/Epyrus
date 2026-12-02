@@ -132,7 +132,7 @@ calICSCalendar.prototype = {
             case "requiresNetwork":
                 return !this.uri.schemeIs("file");
         }
-        return this.__proto__.__proto__.getProperty.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
     },
 
     refresh: function() {

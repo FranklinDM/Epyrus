@@ -1011,7 +1011,7 @@ calDummyCalendar.prototype = {
             case "force-disabled":
                 return true;
             default:
-                return this.__proto__.__proto__.getProperty.apply(this, arguments);
+                return Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
         }
     }
 };

@@ -322,7 +322,7 @@ calGoogleCalendar.prototype = {
                 break;
         }
 
-        return this.__proto__.__proto__.getProperty.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
     },
 
     setProperty: function(aName, aValue) {
@@ -338,7 +338,7 @@ calGoogleCalendar.prototype = {
                 break;
         }
 
-        return this.__proto__.__proto__.setProperty.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).setProperty.apply(this, arguments);
     },
 
     addItemOrUseCache: calendarShim.addItemOrUseCache,

@@ -127,7 +127,7 @@
           if (index < this.mTasksHeaderIndex) {
             this.mTasksHeaderIndex--;
           }
-          return this.__proto__.__proto__.removeCalendar.call(this, aCalendar);
+          return Object.getPrototypeOf(Object.getPrototypeOf(this)).removeCalendar.call(this, aCalendar);
         ]]></body>
       </method>
 
@@ -142,7 +142,7 @@
         <parameter name="aRow"/>
         <parameter name="aProps"/>
         <body><![CDATA[
-          let props = this.__proto__.__proto__.getRowProperties.call(this, aRow, aProps);
+          let props = Object.getPrototypeOf(Object.getPrototypeOf(this)).getRowProperties.call(this, aRow, aProps);
           let calendar = this.getCalendar(aRow);
 
           if (calendar.readOnly) {

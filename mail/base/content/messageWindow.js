@@ -92,7 +92,7 @@ StandaloneFolderDisplayWidget.prototype = {
       // avoid operating on messages in collapsed threads.
       this._magicTreeSelection.tree = null;
     }
-    this.__proto__.__proto__.onCreatedView.call(this);
+    Object.getPrototypeOf(Object.getPrototypeOf(this)).onCreatedView.call(this);
   },
 
   /**
@@ -220,7 +220,7 @@ StandaloneMessageDisplayWidget.prototype = {
 
   onDisplayingMessage:
       function StandaloneMessageDisplayWidget_onDisplayingMessage(aMsgHdr) {
-    this.__proto__.__proto__.onDisplayingMessage.call(this, aMsgHdr);
+    Object.getPrototypeOf(Object.getPrototypeOf(this)).onDisplayingMessage.call(this, aMsgHdr);
 
     // - set the window title to the message subject (and maybe the app name)
     let docTitle = aMsgHdr.mime2DecodedSubject;

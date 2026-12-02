@@ -576,7 +576,7 @@ calDavCalendar.prototype = {
             case "capabilities.autoschedule.supported":
                 return this.hasAutoScheduling;
         }
-        return this.__proto__.__proto__.getProperty.apply(this, arguments);
+        return Object.getPrototypeOf(Object.getPrototypeOf(this)).getProperty.apply(this, arguments);
     },
 
     promptOverwrite: function(aMethod, aItem, aListener, aOldItem) {
