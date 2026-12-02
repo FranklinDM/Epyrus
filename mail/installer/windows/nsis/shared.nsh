@@ -809,7 +809,6 @@
   ${GetShortcutsLogPath} $0
   ${Unless} ${FileExists} "$0"
     ${LogStartMenuShortcut} "${BrandFullName}.lnk"
-    ${LogQuickLaunchShortcut} "${BrandFullName}.lnk"
     ${LogDesktopShortcut} "${BrandFullName}.lnk"
   ${EndUnless}
 !macroend
