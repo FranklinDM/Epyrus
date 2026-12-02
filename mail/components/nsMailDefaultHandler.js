@@ -401,7 +401,7 @@ var nsMailDefaultHandler = {
 
         try {
           // Unescape the URI so that we work with clients that escape spaces.
-          localFile.initWithPath(unescape(uri));
+          localFile.initWithPath(decodeURIComponent(uri));
           attachment.url = fileHandler.getURLSpecFromFile(localFile);
           composeFields.addAttachment(attachment);
 

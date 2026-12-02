@@ -557,7 +557,7 @@ Extractor.prototype = {
                     let date = new Date();
                     date.setDate(this.now.getDate());
                     date.setMonth(this.now.getMonth());
-                    date.setYear(this.now.getFullYear());
+                    date.setFullYear(this.now.getFullYear());
 
                     let diff = (i - date.getDay() + 7) % 7;
                     date.setDate(date.getDate() + diff);

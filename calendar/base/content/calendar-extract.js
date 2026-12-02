@@ -176,7 +176,7 @@ var calendarExtract = {
                 dueDate.setSeconds(0);
 
                 if (endGuess.year != null) {
-                    dueDate.setYear(endGuess.year);
+                    dueDate.setFullYear(endGuess.year);
                 }
                 if (endGuess.month != null) {
                     dueDate.setMonth(endGuess.month - 1);

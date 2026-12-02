@@ -121,7 +121,7 @@ ItipContentHandler.prototype = {
         let paramBlock = { };
         paramArray.forEach((value) => {
             let parts = value.split("=");
-            paramBlock[parts[0]] = unescape(unescape(parts[1]));
+            paramBlock[parts[0]] = decodeURIComponent(decodeURIComponent(parts[1]));
         });
         // dump("content-handler: have params " + paramBlock.toSource() + "\n");
         let event = cal.createEvent(paramBlock.data);

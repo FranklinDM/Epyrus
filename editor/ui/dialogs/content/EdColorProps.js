@@ -105,8 +105,10 @@ function InitDialog()
 {
   // Get image from document
   gBackgroundImage = GetHTMLOrCSSStyleValue(globalElement, backgroundStr, cssBackgroundImageStr);
-  if (/url\((.*)\)/.test( gBackgroundImage ))
-    gBackgroundImage = RegExp.$1;
+  let bgMatch = /url\((.*)\)/.exec(gBackgroundImage);
+  if (bgMatch) {
+    gBackgroundImage = bgMatch[1];
+  }
 
   if (gBackgroundImage) {
     // Shorten data URIs for display.
