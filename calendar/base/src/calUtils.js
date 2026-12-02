@@ -1961,10 +1961,28 @@ function getItemDescriptionHTML(aItem) {
  *
  * @param {Element} aContainer
  * @param {string} aHTML
+ * @param {boolean} [aLinkify=false] - Convert plain-text URLs and line breaks before sanitizing.
  */
-function populateSanitizedHTML(aContainer, aHTML) {
+function populateSanitizedHTML(aContainer, aHTML, aLinkify) {
     while (aContainer.firstChild) {
         aContainer.firstChild.remove();
+    }
+    let html = aHTML;
+    if (aLinkify) {
+        let converter = Components.classes["@mozilla.org/txttohtmlconv;1"]
+            .getService(Components.interfaces.mozITXTToHTMLConv);
+        let textWithBreaks = html.replace(/\r?\n/g, "<br/>");
+        let mode;
+        try {
+            mode = Components.interfaces.mozITXTToHTMLConv.kStructPhrase |
+                   Components.interfaces.mozITXTToHTMLConv.kGlyphSubstitution |
+                   Components.interfaces.mozITXTToHTMLConv.kURLs;
+            html = converter.scanHTML(textWithBreaks, mode);
+        } catch (e) {
+            mode = Components.interfaces.mozITXTToHTMLConv.kStructPhrase |
+                   Components.interfaces.mozITXTToHTMLConv.kURLs;
+            html = converter.scanHTML(textWithBreaks, mode);
+        }
     }
     let parserUtils = Components.classes["@mozilla.org/parserutils;1"]
         .getService(Components.interfaces.nsIParserUtils);
@@ -1972,7 +1990,7 @@ function populateSanitizedHTML(aContainer, aHTML) {
                 Components.interfaces.nsIParserUtils.SanitizerDropMedia |
                 Components.interfaces.nsIParserUtils.SanitizerAllowStyle;
     let fragment = parserUtils.parseFragment(
-        aHTML,
+        html,
         flags,
         false,
         null,
