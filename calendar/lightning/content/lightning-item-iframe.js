@@ -1295,6 +1295,9 @@ function saveDialog(item) {
         gDescriptionInitialState.isRich == Boolean(isRichDesc) &&
         gDescriptionInitialState.value == currentDescValue;
     if (!descUnchanged) {
+        if (item.hasProperty("STYLED-DESCRIPTION")) {
+            item.deleteProperty("STYLED-DESCRIPTION");
+        }
         if (isRichDesc) {
             let doc = new DOMParser().parseFromString("", "text/html");
             cal.populateSanitizedHTML(doc.body, currentDescValue);
@@ -1314,17 +1317,35 @@ function saveDialog(item) {
 
                 setItemProperty(item, "DESCRIPTION", plainText);
                 if (needsHtml) {
-                    item.setPropertyParameter(
-                        "DESCRIPTION",
-                        "ALTREP",
-                        "data:text/html," + encodeURIComponent(sanitizedHtml)
-                    );
+                    if (Preferences.get("calendar.description.useStyledDescription", false)) {
+                        if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
+                            item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+                        }
+                        if (item.hasProperty("DESCRIPTION")) {
+                            item.setPropertyParameter("DESCRIPTION", "DERIVED", "TRUE");
+                        }
+                        setItemProperty(item, "STYLED-DESCRIPTION", sanitizedHtml);
+                        item.setPropertyParameter("STYLED-DESCRIPTION", "VALUE", "TEXT");
+                        item.setPropertyParameter("STYLED-DESCRIPTION", "FMTTYPE", "text/html");
+                    } else {
+                        if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "DERIVED")) {
+                            item.setPropertyParameter("DESCRIPTION", "DERIVED", null);
+                        }
+                        item.setPropertyParameter(
+                            "DESCRIPTION",
+                            "ALTREP",
+                            "data:text/html," + encodeURIComponent(sanitizedHtml)
+                        );
+                    }
                     if (item.hasProperty("X-ALT-DESC")) {
                         setItemProperty(item, "X-ALT-DESC", sanitizedHtml);
                     }
                 } else {
                     if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
                         item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+                    }
+                    if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "DERIVED")) {
+                        item.setPropertyParameter("DESCRIPTION", "DERIVED", null);
                     }
                     if (item.hasProperty("X-ALT-DESC")) {
                         item.deleteProperty("X-ALT-DESC");
@@ -1336,6 +1357,9 @@ function saveDialog(item) {
             setItemProperty(item, "DESCRIPTION", descValue);
             if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "ALTREP")) {
                 item.setPropertyParameter("DESCRIPTION", "ALTREP", null);
+            }
+            if (item.hasProperty("DESCRIPTION") && item.hasPropertyParameter("DESCRIPTION", "DERIVED")) {
+                item.setPropertyParameter("DESCRIPTION", "DERIVED", null);
             }
             if (item.hasProperty("X-ALT-DESC")) {
                 item.deleteProperty("X-ALT-DESC");

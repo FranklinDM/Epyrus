@@ -9,6 +9,9 @@ pref("calendar.debug.log", false);
 // Turns on verbose calendar logging.
 pref("calendar.debug.log.verbose", false);
 
+// Write RFC 9073 STYLED-DESCRIPTION instead of DESCRIPTION;ALTREP for HTML descriptions.
+pref("calendar.description.useStyledDescription", false);
+
 // addon description
 pref("extensions.{e2fda1a4-762b-4020-b5ad-a41df1933103}.description",
      "chrome://lightning/locale/lightning.properties");

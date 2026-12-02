@@ -1916,7 +1916,8 @@ function findItemWindow(aItem) {
 
 /**
  * Return the HTML description for aItem if DESCRIPTION has an ALTREP data:text/html
- * parameter or X-ALT-DESC with FMTTYPE=text/html is present. Returns null for
+ * parameter, STYLED-DESCRIPTION (RFC 9073) with VALUE=TEXT and HTML FMTTYPE is
+ * present, or X-ALT-DESC with FMTTYPE=text/html is present. Returns null for
  * plain-text descriptions.
  *
  * @param {calIItemBase} aItem
@@ -1933,7 +1934,19 @@ function getItemDescriptionHTML(aItem) {
                     return htmlDesc;
                 }
             } catch (e) {
-                // Fall through to X-ALT-DESC if ALTREP cannot be decoded.
+                // Fall through to STYLED-DESCRIPTION / X-ALT-DESC if ALTREP cannot be decoded.
+            }
+        }
+    }
+    if (aItem.hasProperty("STYLED-DESCRIPTION")) {
+        let value = aItem.getPropertyParameter("STYLED-DESCRIPTION", "VALUE");
+        if (value && value.toUpperCase() == "TEXT") {
+            let fmtType = aItem.getPropertyParameter("STYLED-DESCRIPTION", "FMTTYPE");
+            if (!fmtType || fmtType.toLowerCase() == "text/html") {
+                let styledDesc = aItem.getProperty("STYLED-DESCRIPTION");
+                if (styledDesc && styledDesc.length) {
+                    return styledDesc;
+                }
             }
         }
     }
