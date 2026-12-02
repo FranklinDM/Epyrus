@@ -827,9 +827,6 @@ pref("oauth2.mailru.clientsecret", "");
 // 4 - Today
 pref("privacy.sanitize.timeSpan", 1);
 
-// Enable Contextual Identity Containers
-pref("privacy.userContext.enabled", false);
-
 // PgpMime Proxy
 pref("mail.pgpmime.addon_url", "");
 
