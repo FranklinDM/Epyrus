@@ -523,6 +523,9 @@ var gFolderTreeView = {
 
       // not found, so open the parent
       let parent = folderTreeMode.getParentOfFolder(aFolderToOpen);
+      if (isHiddenGmailParent(parent)) {
+        parent = parent.parent;
+      }
       if (parent && openIfNot(parent)) {
         // now our parent is open, so we can open ourselves
         index = tree.getIndexOfFolder(aFolderToOpen);
@@ -536,8 +539,12 @@ var gFolderTreeView = {
       return false;
     }
     let parent = folderTreeMode.getParentOfFolder(aFolder);
-    if (parent)
+    if (isHiddenGmailParent(parent)) {
+      parent = parent.parent;
+    }
+    if (parent) {
       openIfNot(parent);
+    }
 
     let folderIndex = tree.getIndexOfFolder(aFolder);
     if (folderIndex == null) {
@@ -2127,6 +2134,16 @@ var gFolderTreeView = {
   },
   addFolder: function ftl_add_folder(aParentItem, aItem)
   {
+    if (isHiddenGmailParent(aItem)) {
+      return;
+    }
+    if (isHiddenGmailParent(aParentItem)) {
+      if (this.getIndexOfFolder(aParentItem) != null) {
+        this._rebuild();
+        return;
+      }
+      aParentItem = aParentItem.parent;
+    }
     // This intentionally adds any new folder even if it would not pass the
     // _filterFunction. The idea is that the user can add new folders even
     // in modes like "unread" or "favorite" and could wonder why they
@@ -2410,7 +2427,15 @@ ftvItem.prototype = {
       this._children = [];
       // Out of all children, only keep those that match the _folderFilter
       // and those that contain such children.
-      for (let folder in iter) {
+      for (let folder of iter) {
+        if (isHiddenGmailParent(folder)) {
+          for (let subFolder of fixIterator(folder.subFolders, Ci.nsIMsgFolder)) {
+            if (!this._folderFilter || this._folderFilter(subFolder)) {
+              this._children.push(new ftvItem(subFolder, this._folderFilter));
+            }
+          }
+          continue;
+        }
         if (!this._folderFilter || this._folderFilter(folder)) {
           this._children.push(new ftvItem(folder, this._folderFilter));
         }
@@ -2425,6 +2450,29 @@ ftvItem.prototype = {
     return this._children;
   }
 };
+
+/**
+ * Returns true if aFolder is the non-selectable [Gmail] container folder
+ * directly under a Gmail IMAP account root and the user prefers it
+ * to be hidden from view.
+ *
+ * @param {nsIMsgFolder} aFolder
+ * @returns {boolean}
+ */
+function isHiddenGmailParent(aFolder) {
+  if (!aFolder || !aFolder.parent || !aFolder.parent.isServer) {
+    return false;
+  }
+  if (!Services.prefs.getBoolPref("mail.folderpane.hideGmailParent", true)) {
+    return false;
+  }
+  let server = aFolder.server;
+  if (!(server instanceof Components.interfaces.nsIImapIncomingServer) ||
+      !server.isGMailServer) {
+    return false;
+  }
+  return aFolder.noSelect;
+}
 
 /**
  * This handles the invocation of most commmands dealing with folders, based off

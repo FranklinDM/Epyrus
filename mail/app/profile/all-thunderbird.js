@@ -848,6 +848,9 @@ pref("mail.calendar-integration.opt-out", false);
 // Prompt for master password on application startup?
 pref("signon.startup.prompt", false);
 
+// Hide the [Gmail] / [Google Mail] container folder in the folder pane
+pref("mail.folderpane.hideGmailParent", true);
+
 // On GTK, we now default to showing the menubar only when alt is pressed:
 #ifdef MOZ_WIDGET_GTK
 pref("ui.key.menuAccessKeyFocuses", true);
