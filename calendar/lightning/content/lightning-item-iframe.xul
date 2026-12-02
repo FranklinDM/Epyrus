@@ -635,6 +635,8 @@
                   </menu>
                 </menupopup>
                 <toolbar class="chromeclass-toolbar" id="FormatToolbar">
+                  <toolbaritem id="paragraph-select-container"/>
+                  <toolbarseparator class="toolbarseparator-standard"/>
                   <toolbarbutton id="boldButton"
                                  class="formatting-button"
                                  type="checkbox"
@@ -661,6 +663,10 @@
                                  type="checkbox"
                                  autoCheck="false"
                                  observes="cmd_ol"/>
+                  <toolbarbutton id="outdentButton"/>
+                  <toolbarbutton id="indentButton"/>
+                  <toolbarseparator class="toolbarseparator-standard"/>
+                  <toolbarbutton id="AlignPopupButton"/>
                   <toolbarseparator class="toolbarseparator-standard"/>
                   <toolbarbutton id="descLinkButton"
                                  class="formatting-button"

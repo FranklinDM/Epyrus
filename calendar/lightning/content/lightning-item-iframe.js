@@ -3918,6 +3918,7 @@ function ensureDescriptionHtmlEditorReady(aCallback) {
         } catch (e) {
             // Editor may already be editable.
         }
+        window.gContentWindow = editor.contentWindow;
         if (typeof SetupHTMLEditorCommands == "function") {
             try {
                 SetupHTMLEditorCommands();
