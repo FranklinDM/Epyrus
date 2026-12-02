@@ -758,7 +758,7 @@
                   dayList[i] = calGetString("dateFormat",
                                "day." + (tempDate.getDay() + 1) + ".short");
               } catch (e) {
-                  dayList[i] = tempDate.toLocaleFormat("%a");
+                  dayList[i] = tempDate.toLocaleDateString(undefined, { weekday: "short" });
                   useOSFormat = true;
               }
               tempDate.setDate(tempDate.getDate() + 1);

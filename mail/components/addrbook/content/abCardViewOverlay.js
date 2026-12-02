@@ -272,14 +272,8 @@ function DisplayCardViewPane(realCard)
       }
       // if the year doesn't exist, display Month DD (ex. January 01)
       else {
-        date = new Date(saneBirthYear(year), month - 1, day);
-        // toLocaleFormat() seems to have a different implementation than
-        // toLocaleDateString() and returns correct results even when not
-        // passing UTC times; besides, it would not support an options
-        // parameter for {timeZone: "UTC"} anyway.
-        dateStr = date.toLocaleFormat(
-          gAddressBookBundle.getString("dateFormatMonthDay")
-        );
+        date = new Date(Date.UTC(saneBirthYear(year), month - 1, day));
+        dateStr = date.toLocaleDateString([], { month: "long", day: "numeric", timeZone: "UTC" });
       }
     }
     else if (year)

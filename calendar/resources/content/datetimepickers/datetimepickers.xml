@@ -550,8 +550,8 @@
             // Find the locale strings for the AM/PM prefix/suffix.
             let amTime = new Date(2000, 0, 1, 6, 12, 34);
             let pmTime = new Date(2000, 0, 1, 18, 12, 34);
-            amTime = amTime.toLocaleFormat(this.kTimeFormatString);
-            pmTime = pmTime.toLocaleFormat(this.kTimeFormatString);
+            amTime = amTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+            pmTime = pmTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
             let amLabel = this.parseTimeRegExp.exec(amTime)[this.ampmIndex] || "AM";
             let pmLabel = this.parseTimeRegExp.exec(pmTime)[this.ampmIndex] || "PM";
 
@@ -1764,9 +1764,9 @@
               new RegExp("^(" + anyAmPmExpr + ")?\\s?" + digitsExpr + "(" + anyAmPmExpr + ")?\\s*$");
           const PRE_INDEX = 1, HR_INDEX = 2, MIN_INDEX = 4, SEC_INDEX = 6, POST_INDEX = 8; // eslint-disable-line no-unused-vars
           let amProbeTime = new Date(2000, 0, 1, 6, 12, 34);
-          let amProbeString = amProbeTime.toLocaleFormat("%X");
+          let amProbeString = amProbeTime.toLocaleTimeString();
           let pmProbeTime = new Date(2000, 0, 1, 18, 12, 34);
-          let pmProbeString = pmProbeTime.toLocaleFormat("%X");
+          let pmProbeString = pmProbeTime.toLocaleTimeString();
           let amFormatExpr = null, pmFormatExpr = null;
           if (amProbeString != pmProbeString) {
               let amProbeArray = probeTimeRegExp.exec(amProbeString);
@@ -1875,7 +1875,7 @@
         <parameter name="aValue"/>
         <body><![CDATA[
           // remove leading zero in hours before colon in xx01:23pmxx
-          return aValue.toLocaleFormat(this.kTimeFormatString).replace(/0(\d):/, "$1:");
+          return aValue.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/0(\d):/, "$1:");
         ]]></body>
       </method>
     </implementation>

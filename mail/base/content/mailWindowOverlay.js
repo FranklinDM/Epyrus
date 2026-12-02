@@ -1660,7 +1660,7 @@ BatchMessageMover.prototype = {
       // Convert date to JS date object.
       let msgDate = new Date(msgHdr.date / 1000);
       let msgYear = msgDate.getFullYear().toString();
-      let monthFolderName = msgDate.toLocaleFormat("%Y-%m");
+      let monthFolderName = msgYear + "-" + ("0" + (msgDate.getMonth() + 1)).slice(-2);
       let archiveFolderURI;
 
       let archiveGranularity;

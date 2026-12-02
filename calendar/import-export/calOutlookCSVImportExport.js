@@ -29,7 +29,6 @@ var localeEn = {
     dateDayIndex:    2,
     dateMonthIndex:  1,
     dateYearIndex:   3,
-    dateFormat:      "%m/%d/%y",
 
     timeRe:          /^(\d+):(\d+):(\d+) (\w+)$/,
     timeHourIndex:   1,
@@ -37,8 +36,7 @@ var localeEn = {
     timeSecondIndex: 3,
     timeAmPmIndex:   4,
     timeAmString:    "AM",
-    timePmString:    "PM",
-    timeFormat:      "%I:%M:%S %p"
+    timePmString:    "PM"
 };
 
 var localeNl = {
@@ -63,13 +61,11 @@ var localeNl = {
     dateDayIndex:     1,
     dateMonthIndex:   2,
     dateYearIndex:    3,
-    dateFormat:       "%d-%m-%y",
 
     timeRe:           /^(\d+):(\d+):(\d+)$/,
     timeHourIndex:    1,
     timeMinuteIndex:  2,
-    timeSecondIndex:  3,
-    timeFormat:       "%H:%M:%S"
+    timeSecondIndex:  3
 };
 
 var locales = [localeEn, localeNl];
@@ -430,8 +426,21 @@ calOutlookCSVExporter.prototype = {
 
     exportToStream: function(aStream, aCount, aItems) {
         // Helper functions
-        function dateString(aDateTime) { return cal.dateTimeToJsDate(aDateTime).toLocaleFormat(localeEn.dateFormat); }
-        function timeString(aDateTime) { return cal.dateTimeToJsDate(aDateTime).toLocaleFormat(localeEn.timeFormat); }
+        function dateString(aDateTime) {
+            let d = cal.dateTimeToJsDate(aDateTime);
+            return ("0" + (d.getMonth() + 1)).slice(-2) + "/" +
+                   ("0" + d.getDate()).slice(-2) + "/" +
+                   String(d.getFullYear()).slice(-2);
+        }
+        function timeString(aDateTime) {
+            let d = cal.dateTimeToJsDate(aDateTime);
+            let h = d.getHours();
+            let ampm = h >= 12 ? localeEn.timePmString : localeEn.timeAmString;
+            h = h % 12 || 12;
+            return ("0" + h).slice(-2) + ":" +
+                   ("0" + d.getMinutes()).slice(-2) + ":" +
+                   ("0" + d.getSeconds()).slice(-2) + " " + ampm;
+        }
         function txtString(aString) { return aString || ""; }
 
         let str = "";

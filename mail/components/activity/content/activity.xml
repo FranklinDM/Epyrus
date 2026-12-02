@@ -264,12 +264,11 @@
               dateTime = this.text.yesterday;
             } else if (today - end < k6DaysInMsecs) {
               // activity finished after last week started, show day of week
-              dateTime = end.toLocaleFormat("%A");
+              dateTime = end.toLocaleDateString(undefined, { weekday: "long" });
             } else {
               // activity must have been from some time ago.. show month/day
-              let month = end.toLocaleFormat("%B");
-              // Remove leading 0 by converting the date string to a number
-              let date = Number(end.toLocaleFormat("%d"));
+              let month = end.toLocaleDateString(undefined, { month: "long" });
+              let date = end.getDate();
               dateTime = replaceInsert(this.text.monthDate, 1, month);
               dateTime = replaceInsert(dateTime, 2, date);
             }
