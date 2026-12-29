@@ -14,7 +14,6 @@ EXTRA_JS_MODULES += [
     'MailUtils.js',
     'mailViewManager.js',
     'MsgHdrSyntheticView.js',
-    'oauth.jsm',
     'quickFilterManager.js',
     'searchSpec.js',
     'sessionStoreManager.js',
